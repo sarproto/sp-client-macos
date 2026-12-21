@@ -1,38 +1,39 @@
 # TrustTunnel UI — macOS (`ttui-client-macos`)
 
-> **Статус: порт ещё не начат.** В репозитории пока только описание и лицензия — исходного кода
-> macOS-клиента ещё нет.
+> **Status: port not started yet.** The repository currently contains only this description and the
+> license — there is no macOS client source code yet.
 
-Клиент VPN-протокола **TrustTunnel** для macOS. Платформенно-независимое ядро (модели, `tt://`/TOML,
-маршрутизация, подписки, `ConnectionController`, ViewModels) уже готово и лежит в
-[ttui-client-shared](https://github.com/trusttunnel-ui/ttui-client-shared); рабочая Windows-версия —
-в [ttui-client-windows](https://github.com/trusttunnel-ui/ttui-client-windows).
+A client for the **TrustTunnel** VPN protocol for macOS. The platform-independent core (models,
+`tt://`/TOML, routing, subscriptions, `ConnectionController`, ViewModels) is already available in
+[ttui-client-shared](https://github.com/trusttunnel-ui/ttui-client-shared); the working Windows version
+lives in [ttui-client-windows](https://github.com/trusttunnel-ui/ttui-client-windows).
 
-## Что должно появиться в этом репозитории
+## What will appear in this repository
 
-Чек-лист порта и контракты — в
+The porting checklist and contracts are in
 [PORTING.md](https://github.com/trusttunnel-ui/ttui-client-shared/blob/main/docs/PORTING.md).
 
-- UI-голова на macOS (MAUI/Mac Catalyst, Avalonia или SwiftUI) по тем же `MainViewModel` и разделам:
-  `dashboard`, `servers`, `routing`, `logs`, `settings`.
-- Проект `TrustTunnel.Platform.Mac` с адаптерами контрактов `TrustTunnel.Core.Platform`:
+- A macOS UI head (MAUI/Mac Catalyst, Avalonia or SwiftUI) built around the same `MainViewModel` and
+  sections: `dashboard`, `servers`, `routing`, `logs`, `settings`.
+- The `TrustTunnel.Platform.Mac` project with adapters for the `TrustTunnel.Core.Platform` contracts:
   - `IAppPaths` — `~/Library/Application Support/TrustTunnelUI`;
   - `ISecretProtector` — Keychain Services;
-  - `ISystemProxy` — `networksetup`/SystemConfiguration либо `UnsupportedSystemProxy`;
-  - `IProcessResolver` — libproc/`nettop` (опционально);
+  - `ISystemProxy` — `networksetup`/SystemConfiguration or `UnsupportedSystemProxy`;
+  - `IProcessResolver` — libproc/`nettop` (optional);
   - `IStartupService` — LaunchAgent/`SMAppService`;
-  - `IUrlProtocolService` — `CFBundleURLTypes` для схемы `tt://` в `Info.plist`;
+  - `IUrlProtocolService` — `CFBundleURLTypes` for the `tt://` scheme in `Info.plist`;
   - `ITrafficMeter`, `INetworkProbe`, `IUiDispatcher`, `IEngineManager`.
-- Выбор VPN-backend: `DesktopVpnBackend` (если запуск процесса движка допустим) или реализация
-  поверх `NEPacketTunnelProvider` (для sandbox/App Store).
-- Общий код подключается git-сабмодулем `shared/`
+- A VPN backend choice: `DesktopVpnBackend` (if spawning the engine process is allowed) or an
+  implementation on top of `NEPacketTunnelProvider` (for sandbox/App Store distribution).
+- The shared code is connected as the `shared/` git submodule
   (`git submodule add https://github.com/trusttunnel-ui/ttui-client-shared.git shared`).
 
-## Сборка
+## Build
 
-Пока не применимо: исходного кода в репозитории нет.
+Not applicable yet: there is no source code in this repository. CI auto-detects a .NET solution
+(`*.sln`/`*.slnx`), a SwiftPM package (`Package.swift`) or an Xcode project as soon as one is added.
 
-## Лицензия
+## License
 
-MIT, см. [LICENSE](LICENSE). Официальный движок [TrustTunnel Client](https://github.com/TrustTunnel/TrustTunnelClient) —
-Apache-2.0.
+MIT, see [LICENSE](LICENSE). The official [TrustTunnel Client](https://github.com/TrustTunnel/TrustTunnelClient)
+engine is Apache-2.0.
