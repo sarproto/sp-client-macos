@@ -15,7 +15,7 @@ A simple, kid-friendly **Spui** VPN client for macOS built around the shared por
   - `MacProtocolService` — `sar://` URL scheme status (`CFBundleURLTypes` in `macos/Info.plist`);
   - `MacProcessResolver` — `lsof`-based local port → process name lookup;
   - `MacTrafficMeter` — `netstat -ibn` interface counter parser;
-  - `MacEnginePlatform` — official `spui_client` (`macos-aarch64` / `macos-x86_64`) discovery and `SIGINT` graceful stop.
+  - `MacEnginePlatform` — official `trusttunnel_client` (`macos-aarch64` / `macos-x86_64`) discovery and `SIGINT` graceful stop.
 - `src/Spui.Mac.App` (`net10.0`, Avalonia 11) — friendly modern UI with breathing shield orb, one-tap **Turn On / Turn Off**, **Apps & Web / All Apps** mode toggle, **Paste `sar://` link**, dark/bright theme toggle, routing rules, logs, and settings.
 - `tests/Spui.Mac.Tests` — unit tests for macOS adapters.
 - `macos/Info.plist`, `macos/Spui.entitlements`, `scripts/package-app.sh` — macOS `.app` bundle packaging.
@@ -42,7 +42,7 @@ Package a `.app` bundle on macOS:
 ## Notes
 
 - For local development without pushing `spui-client-shared`, the `shared/` submodule points at the updated local shared commit; push `spui-client-shared` before running remote GitHub Actions CI.
-- On macOS, bundle the official `spui_client` binary under `engine/` (or download it via Settings → Update engine).
+- On macOS, bundle the official `trusttunnel_client` binary under `engine/` (or download it via Settings → Update engine).
 
 ## Installation and Gatekeeper
 
@@ -59,4 +59,4 @@ archive with Apple's notary service.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). The official [Spui Client](https://github.com/Spui/SpuiClient) engine is Apache-2.0.
+MIT, see [LICENSE](LICENSE). The official [Spui Client](https://github.com/TrustTunnel/TrustTunnelClient) engine is Apache-2.0.
