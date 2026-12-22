@@ -10,13 +10,14 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using TrustTunnel.Core.Models;
 using TrustTunnel.Mac.App.Services;
+using TrustTunnel.Presentation;
 using TrustTunnel.Presentation.ViewModels;
 
 namespace TrustTunnel.Mac.App;
 
 public partial class MainWindow : Window
 {
-    private static readonly string[] TabKeys = ["dashboard", "servers", "routing", "logs", "settings"];
+    private static readonly string[] TabKeys = UiContract.Sections.Select(section => section.Key).ToArray();
     private readonly MainViewModel _main;
     private readonly RadialGradientBrush _ambientBrush;
     private readonly GradientStop _ambientStop0 = new(Color.Parse("#2C5B8DEF"), 0);
@@ -107,8 +108,8 @@ public partial class MainWindow : Window
 
         HeroName.Text = d.CurrentName;
         HeroInitial.Text = d.CurrentInitial;
-        StatusTitle.Text = !d.HasProfile ? "Add a server" : d.FriendlyStatusTitle;
-        StatusHint.Text = !d.HasProfile ? "Paste a tt:// link to get started" : d.FriendlyStatusHint;
+        StatusTitle.Text = d.HeroTitle;
+        StatusHint.Text = d.HeroHint;
         StatDown.Text = $"↓ {d.SpeedDown}";
         StatUp.Text = $"↑ {d.SpeedUp}";
         StatPing.Text = $"• {d.LatencyText}";

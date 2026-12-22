@@ -131,9 +131,9 @@
                          HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" />
             </Grid>
 
-            <TextBlock x:Name="StatusTitle" Text="Add a server" FontSize="21" FontWeight="SemiBold"
+            <TextBlock x:Name="StatusTitle" Text="" FontSize="21" FontWeight="SemiBold"
                        HorizontalAlignment="Center" Foreground="#F4F7FC" Margin="0,-6,0,0" />
-            <TextBlock x:Name="StatusHint" Text="Paste a tt:// link to get started" FontSize="12"
+            <TextBlock x:Name="StatusHint" Text="" FontSize="12"
                        HorizontalAlignment="Center" Foreground="#7688A6" TextAlignment="Center" Margin="0,5,0,0" />
 
             <Button x:Name="PasteQuickBtn" Classes="pill" Content="📋 Paste tt:// link" HorizontalAlignment="Center"
