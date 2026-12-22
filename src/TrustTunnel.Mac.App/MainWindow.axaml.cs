@@ -126,10 +126,12 @@ public partial class MainWindow : Window
         {
             ServersListPanel.Children.Add(new TextBlock
             {
-                Text = "No servers yet. Tap 📋 to paste a tt:// link.",
+                Text = $"{_main.Servers.EmptyTitle}\n{_main.Servers.EmptyHint}",
                 Foreground = new SolidColorBrush(Color.Parse("#7688A6")),
                 Margin = new Thickness(0, 48, 0, 0),
                 HorizontalAlignment = HorizontalAlignment.Center,
+                TextAlignment = TextAlignment.Center,
+                TextWrapping = TextWrapping.Wrap,
             });
             return;
         }
