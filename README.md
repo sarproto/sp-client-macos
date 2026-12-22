@@ -44,6 +44,19 @@ Package a `.app` bundle on macOS:
 - For local development without pushing `ttui-client-shared`, the `shared/` submodule points at the updated local shared commit; push `ttui-client-shared` before running remote GitHub Actions CI.
 - On macOS, bundle the official `trusttunnel_client` binary under `engine/` (or download it via Settings → Update engine).
 
+## Installation and Gatekeeper
+
+The released `.app` is ad-hoc signed (not Developer ID signed or notarized). After downloading the
+zip, macOS Gatekeeper may block the first launch. Either right-click `TrustTunnel.app` → **Open**,
+or remove the quarantine attribute:
+
+```bash
+xattr -dr com.apple.quarantine TrustTunnel.app
+```
+
+For a warning-free distribution, sign with a Developer ID Application certificate and notarize the
+archive with Apple's notary service.
+
 ## License
 
 MIT, see [LICENSE](LICENSE). The official [TrustTunnel Client](https://github.com/TrustTunnel/TrustTunnelClient) engine is Apache-2.0.
