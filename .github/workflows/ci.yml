@@ -21,118 +21,51 @@ env:
 
 jobs:
   build-release:
-    name: Build and release macOS client
+    name: Build, test, package and release macOS client
     runs-on: macos-latest
     permissions:
       contents: write
     steps:
-      - name: Checkout (with shared submodule, if any)
+      - name: Checkout (with shared submodule)
         uses: actions/checkout@v4
         with:
           submodules: recursive
 
-      - name: Detect project
-        id: detect
-        shell: bash
-        run: |
-          set -euo pipefail
-          if ls *.slnx *.sln >/dev/null 2>&1; then
-            echo "kind=dotnet" >> "$GITHUB_OUTPUT"
-          elif [ -f "Package.swift" ]; then
-            echo "kind=swift" >> "$GITHUB_OUTPUT"
-          elif ls -d *.xcworkspace *.xcodeproj >/dev/null 2>&1; then
-            echo "kind=xcode" >> "$GITHUB_OUTPUT"
-          else
-            echo "kind=none" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Report missing sources
-        if: steps.detect.outputs.kind == 'none'
-        run: echo "::notice title=macOS port not started::No solution or project file found (*.sln, *.slnx, Package.swift or Xcode project). Build and release will start automatically once the code is added."
-
       - name: Setup .NET
-        if: steps.detect.outputs.kind == 'dotnet'
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
 
-      - name: Build and test (.NET)
-        if: steps.detect.outputs.kind == 'dotnet'
+      - name: Restore, build and test
         shell: bash
         run: |
           set -euo pipefail
-          solution="$(ls *.slnx *.sln 2>/dev/null | head -n 1)"
-          dotnet workload restore "$solution"
-          dotnet restore "$solution"
-          dotnet build "$solution" -c Release --no-restore
-          dotnet test "$solution" -c Release --no-build --logger "trx;LogFileName=macos-tests.trx" --results-directory artifacts/test-results
+          dotnet restore TrustTunnel.Mac.slnx
+          dotnet build TrustTunnel.Mac.slnx -c Release --no-restore
+          dotnet test TrustTunnel.Mac.slnx -c Release --no-build --logger "trx;LogFileName=macos-tests.trx" --results-directory artifacts/test-results
 
-      - name: Build and test (SwiftPM)
-        if: steps.detect.outputs.kind == 'swift'
+      - name: Package macOS app bundles (arm64 & x64)
         shell: bash
         run: |
           set -euo pipefail
-          swift build -c release
-          if [ -d Tests ]; then swift test; fi
-
-      - name: Build (Xcode)
-        if: steps.detect.outputs.kind == 'xcode'
-        shell: bash
-        run: |
-          set -euo pipefail
-          if ls -d *.xcworkspace >/dev/null 2>&1; then
-            container="$(ls -d *.xcworkspace | head -n 1)"
-            scheme="$(xcodebuild -workspace "$container" -list -json | python3 -c "import json,sys; d=json.load(sys.stdin)['workspace']; print((d.get('schemes') or [''])[0])")"
-            xcodebuild -workspace "$container" -scheme "$scheme" -configuration Release -sdk macosx -derivedDataPath build build CODE_SIGNING_ALLOWED=NO
-          else
-            project="$(ls -d *.xcodeproj | head -n 1)"
-            xcodebuild -project "$project" -alltargets -configuration Release -sdk macosx -derivedDataPath build build CODE_SIGNING_ALLOWED=NO
-          fi
-
-      - name: Package build
-        id: package
-        shell: bash
-        run: |
-          set -euo pipefail
+          chmod +x scripts/package-app.sh
           mkdir -p artifacts
-          asset=""
-          case "${{ steps.detect.outputs.kind }}" in
-            dotnet)
-              for proj in $(find . -name '*.csproj' -not -path './shared/*' -not -path '*/tests/*'); do
-                if grep -qE '<OutputType>(Exe|WinExe)</OutputType>' "$proj"; then
-                  dotnet publish "$proj" -c Release --no-restore -o artifacts/publish
-                fi
-              done
-              if [ -d artifacts/publish ] && [ -n "$(ls -A artifacts/publish 2>/dev/null)" ]; then
-                ditto -c -k --sequesterRsrc --keepParent artifacts/publish artifacts/ttui-client-macos-build.zip
-                asset="artifacts/ttui-client-macos-build.zip"
-              fi
-              ;;
-            swift)
-              if [ -d .build/release ]; then
-                ditto -c -k --sequesterRsrc --keepParent .build/release artifacts/ttui-client-macos-build.zip
-                asset="artifacts/ttui-client-macos-build.zip"
-              fi
-              ;;
-            xcode)
-              if [ -d build/Build/Products/Release ]; then
-                ditto -c -k --sequesterRsrc --keepParent build/Build/Products/Release artifacts/ttui-client-macos-build.zip
-                asset="artifacts/ttui-client-macos-build.zip"
-              fi
-              ;;
-          esac
-          if [ -n "$asset" ]; then echo "asset=$asset" >> "$GITHUB_OUTPUT"; fi
+          ./scripts/package-app.sh osx-arm64 artifacts/arm64/TrustTunnel.app artifacts/ttui-client-macos-osx-arm64.zip
+          ./scripts/package-app.sh osx-x64 artifacts/x64/TrustTunnel.app artifacts/ttui-client-macos-osx-x64.zip
+          (cd artifacts && shasum -a 256 ttui-client-macos-osx-arm64.zip ttui-client-macos-osx-x64.zip > SHA256SUMS.txt)
 
-      - name: Upload build artifact
-        if: steps.package.outputs.asset != ''
+      - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: ttui-client-macos-build
-          path: ${{ steps.package.outputs.asset }}
+          name: ttui-client-macos-builds
+          path: |
+            artifacts/ttui-client-macos-osx-arm64.zip
+            artifacts/ttui-client-macos-osx-x64.zip
+            artifacts/SHA256SUMS.txt
           if-no-files-found: error
 
       - name: Upload test results
-        if: always() && steps.detect.outputs.kind == 'dotnet'
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: macos-test-results
@@ -147,22 +80,15 @@ jobs:
           TAG: build-${{ github.run_number }}
           SHA: ${{ github.sha }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          ASSET: ${{ steps.package.outputs.asset }}
         run: |
-          notes="Automated build from the main branch. Commit: $SHA. Run: $RUN_URL"
-          if [ -n "$ASSET" ]; then
-            gh release create "$TAG" "$ASSET" \
-              --target "$SHA" \
-              --title "macOS build ${{ github.run_number }}" \
-              --prerelease \
-              --notes "$notes"
-          else
-            gh release create "$TAG" \
-              --target "$SHA" \
-              --title "macOS build ${{ github.run_number }}" \
-              --prerelease \
-              --notes "$notes The macOS port has not started yet: there are no platform sources in this repository, so binary assets will appear once the project is added."
-          fi
+          gh release create "$TAG" \
+            artifacts/ttui-client-macos-osx-arm64.zip \
+            artifacts/ttui-client-macos-osx-x64.zip \
+            artifacts/SHA256SUMS.txt \
+            --target "$SHA" \
+            --title "macOS build ${{ github.run_number }}" \
+            --prerelease \
+            --notes "Automated macOS app bundle build (Apple Silicon & Intel, ad-hoc signed) from main. Commit: $SHA. Run: $RUN_URL"
 
       - name: Publish stable release (version tag)
         if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
@@ -171,16 +97,11 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
           SHA: ${{ github.sha }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          ASSET: ${{ steps.package.outputs.asset }}
         run: |
-          notes="TrustTunnel UI for macOS $TAG. Automated build from tag $TAG. Commit: $SHA. Run: $RUN_URL"
-          if [ -n "$ASSET" ]; then
-            gh release create "$TAG" "$ASSET" \
-              --title "TrustTunnel UI for macOS $TAG" \
-              --notes "$notes"
-          else
-            gh release create "$TAG" \
-              --title "TrustTunnel UI for macOS $TAG" \
-              --notes "$notes The macOS port has not started yet: there are no platform sources in this repository, so this release contains only the source archive."
-          fi
+          gh release create "$TAG" \
+            artifacts/ttui-client-macos-osx-arm64.zip \
+            artifacts/ttui-client-macos-osx-x64.zip \
+            artifacts/SHA256SUMS.txt \
+            --target "$SHA" \
+            --title "TrustTunnel UI for macOS $TAG" \
+            --generate-notes

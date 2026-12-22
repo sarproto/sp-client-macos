@@ -1,0 +1,145 @@
+using System.Net;
+using System.Runtime.InteropServices;
+using System.Security;
+using TrustTunnel.Core.Platform;
+
+namespace TrustTunnel.Platform.Mac;
+
+public sealed class MacPrivilegeService : IPrivilegeService
+{
+    public bool IsElevated
+    {
+        get
+        {
+            if (!OperatingSystem.IsMacOS()) return false;
+            try { return geteuid() == 0; } catch { return false; }
+        }
+    }
+
+    public bool IsElevationSupported => OperatingSystem.IsMacOS();
+    public string ExecutablePath => Environment.ProcessPath ?? "";
+
+    public bool RelaunchElevated(string arguments)
+    {
+        if (!OperatingSystem.IsMacOS() || string.IsNullOrWhiteSpace(ExecutablePath)) return false;
+        var escapedCmd = $"{ExecutablePath} {arguments}".Replace("\\", "\\\\").Replace("\"", "\\\"");
+        var (code, _) = MacCommandRunner.Run("/usr/bin/osascript",
+            ["-e", $"do shell script \"{escapedCmd} >/dev/null 2>&1 &\" with administrator privileges"]);
+        return code == 0;
+    }
+
+    [DllImport("libc")]
+    private static extern uint geteuid();
+}
+
+/// <summary>Manages a user LaunchAgent plist for launch-at-login on macOS.</summary>
+public sealed class MacStartupService : IStartupService
+{
+    public const string Label = "org.trusttunnel.ui";
+    private readonly string _plistPath;
+    private readonly string _executablePath;
+
+    public MacStartupService(string? plistPath = null, string? executablePath = null)
+    {
+        _plistPath = plistPath ?? Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+            "Library", "LaunchAgents", $"{Label}.plist");
+        _executablePath = executablePath ?? Environment.ProcessPath ?? "/Applications/TrustTunnel.app/Contents/MacOS/TrustTunnel";
+    }
+
+    public bool IsSupported => true;
+    public string PlistPath => _plistPath;
+    public bool IsEnabled() => File.Exists(_plistPath);
+
+    public void SetEnabled(bool enabled)
+    {
+        if (!enabled)
+        {
+            if (File.Exists(_plistPath)) File.Delete(_plistPath);
+            return;
+        }
+        var dir = Path.GetDirectoryName(_plistPath);
+        if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+        File.WriteAllText(_plistPath, BuildLaunchAgentPlist(_executablePath));
+    }
+
+    public static string BuildLaunchAgentPlist(string executablePath)
+    {
+        var escaped = SecurityElement.Escape(executablePath) ?? executablePath;
+        return $"""
+            <?xml version="1.0" encoding="UTF-8"?>
+            <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+            <plist version="1.0">
+            <dict>
+                <key>Label</key>
+                <string>{Label}</string>
+                <key>ProgramArguments</key>
+                <array>
+                    <string>{escaped}</string>
+                    <string>--autostart</string>
+                </array>
+                <key>RunAtLoad</key>
+                <true/>
+                <key>ProcessType</key>
+                <string>Interactive</string>
+            </dict>
+            </plist>
+            """;
+    }
+}
+
+/// <summary>Reports <c>tt://</c> URL scheme registration (configured via <c>CFBundleURLTypes</c> in Info.plist).</summary>
+public sealed class MacProtocolService : IUrlProtocolService
+{
+    public bool IsSupported => OperatingSystem.IsMacOS();
+    public bool IsRegistered() => OperatingSystem.IsMacOS();
+    public void Register() { }
+    public void Unregister() { }
+}
+
+/// <summary>Resolves local client PIDs on macOS using <c>lsof</c> (best-effort).</summary>
+public sealed class MacProcessResolver : IProcessResolver
+{
+    public string? GetProcessName(IPEndPoint client, int listenerPort)
+    {
+        if (!OperatingSystem.IsMacOS()) return null;
+        var (code, output) = MacCommandRunner.Run("/usr/sbin/lsof",
+            ["-nP", $"-iTCP:{client.Port}", "-sTCP:ESTABLISHED", "-F", "c"]);
+        if (code != 0) return null;
+        return ParseLsofCommandLine(output);
+    }
+
+    public static string? ParseLsofCommandLine(string output)
+    {
+        foreach (var line in output.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (line.Length > 1 && line[0] == 'c')
+                return line[1..].Trim();
+        }
+        return null;
+    }
+}
+
+/// <summary>Reads interface byte counters on macOS via <c>netstat -ibn</c>.</summary>
+public sealed class MacTrafficMeter : ITrafficMeter
+{
+    public AdapterCounters Read(string adapterName)
+    {
+        if (!OperatingSystem.IsMacOS() || string.IsNullOrWhiteSpace(adapterName)) return default;
+        var (code, output) = MacCommandRunner.Run("/usr/sbin/netstat", ["-ibn", "-I", adapterName]);
+        if (code != 0) return default;
+        return ParseNetstatCounters(output, adapterName);
+    }
+
+    public static AdapterCounters ParseNetstatCounters(string output, string adapterName)
+    {
+        foreach (var raw in output.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries).Skip(1))
+        {
+            var cols = raw.Split([' ', '\t'], StringSplitOptions.RemoveEmptyEntries);
+            if (cols.Length < 10 || !cols[0].Equals(adapterName, StringComparison.OrdinalIgnoreCase)) continue;
+            if (long.TryParse(cols[6], out var ibytes) && long.TryParse(cols[9], out var obytes))
+                return new AdapterCounters(ibytes, obytes);
+        }
+        return default;
+    }
+}
