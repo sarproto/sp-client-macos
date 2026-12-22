@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>TrustTunnel.Mac.App</RootNamespace>
+    <AssemblyName>TrustTunnelMac</AssemblyName>
+    <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.2.7" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.2.7" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.2.7" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.2.7" />
+    <PackageReference Include="Tmds.DBus.Protocol" Version="0.21.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\shared\src\TrustTunnel.Core\TrustTunnel.Core.csproj" />
+    <ProjectReference Include="..\..\shared\src\TrustTunnel.Engine\TrustTunnel.Engine.csproj" />
+    <ProjectReference Include="..\..\shared\src\TrustTunnel.Routing\TrustTunnel.Routing.csproj" />
+    <ProjectReference Include="..\..\shared\src\TrustTunnel.Desktop\TrustTunnel.Desktop.csproj" />
+    <ProjectReference Include="..\..\shared\src\TrustTunnel.AppLogic\TrustTunnel.AppLogic.csproj" />
+    <ProjectReference Include="..\..\shared\src\TrustTunnel.Presentation\TrustTunnel.Presentation.csproj" />
+    <ProjectReference Include="..\TrustTunnel.Platform.Mac\TrustTunnel.Platform.Mac.csproj" />
+  </ItemGroup>
+</Project>

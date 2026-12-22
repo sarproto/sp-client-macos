@@ -15,6 +15,6 @@ TestResults/
 *.log
 xcuserdata/
 DerivedData/
-*.app/
+TrustTunnel.app/
 *.dmg
 *.zip
