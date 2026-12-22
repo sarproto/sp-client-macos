@@ -1,6 +1,6 @@
 using Avalonia;
 
-namespace TrustTunnel.Mac.App;
+namespace Spui.Mac.App;
 
 internal static class Program
 {

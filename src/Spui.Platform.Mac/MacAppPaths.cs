@@ -1,15 +1,15 @@
-using TrustTunnel.Core.Platform;
+using Spui.Core.Platform;
 
-namespace TrustTunnel.Platform.Mac;
+namespace Spui.Platform.Mac;
 
-/// <summary>Standard macOS application storage paths (~/Library/Application Support/TrustTunnelUI).</summary>
+/// <summary>Standard macOS application storage paths (~/Library/Application Support/SpuiUI).</summary>
 public static class MacAppPaths
 {
-    public const string DefaultFolderName = "TrustTunnelUI";
+    public const string DefaultFolderName = "SpuiUI";
 
     public static AppPaths CreateDefault(string? bundledEngineDirectory = null)
     {
-        var overrideRoot = Environment.GetEnvironmentVariable("TRUSTTUNNELUI_HOME");
+        var overrideRoot = Environment.GetEnvironmentVariable("SPUIUI_HOME");
         var root = !string.IsNullOrWhiteSpace(overrideRoot)
             ? overrideRoot
             : Path.Combine(

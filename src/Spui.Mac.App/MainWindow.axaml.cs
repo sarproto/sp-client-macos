@@ -8,12 +8,12 @@ using Avalonia.Media;
 using Avalonia.Media.Transformation;
 using Avalonia.Styling;
 using Avalonia.Threading;
-using TrustTunnel.Core.Models;
-using TrustTunnel.Mac.App.Services;
-using TrustTunnel.Presentation;
-using TrustTunnel.Presentation.ViewModels;
+using Spui.Core.Models;
+using Spui.Mac.App.Services;
+using Spui.Presentation;
+using Spui.Presentation.ViewModels;
 
-namespace TrustTunnel.Mac.App;
+namespace Spui.Mac.App;
 
 public partial class MainWindow : Window
 {
@@ -67,7 +67,7 @@ public partial class MainWindow : Window
 
     private void RefreshAll()
     {
-        HeaderTitle.Text = _main.CurrentNav.Key == "dashboard" ? "TrustTunnel" : _main.CurrentTitle;
+        HeaderTitle.Text = _main.CurrentNav.Key == "dashboard" ? "Spui" : _main.CurrentTitle;
 
         var glowColor = _main.SidebarState switch
         {

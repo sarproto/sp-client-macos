@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Spui.Mac.App</RootNamespace>
+    <AssemblyName>SpuiMac</AssemblyName>
+    <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.2.7" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.2.7" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.2.7" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.2.7" />
+    <PackageReference Include="Tmds.DBus.Protocol" Version="0.21.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\shared\src\Spui.Core\Spui.Core.csproj" />
+    <ProjectReference Include="..\..\shared\src\Spui.Engine\Spui.Engine.csproj" />
+    <ProjectReference Include="..\..\shared\src\Spui.Routing\Spui.Routing.csproj" />
+    <ProjectReference Include="..\..\shared\src\Spui.Desktop\Spui.Desktop.csproj" />
+    <ProjectReference Include="..\..\shared\src\Spui.AppLogic\Spui.AppLogic.csproj" />
+    <ProjectReference Include="..\..\shared\src\Spui.Presentation\Spui.Presentation.csproj" />
+    <ProjectReference Include="..\Spui.Platform.Mac\Spui.Platform.Mac.csproj" />
+  </ItemGroup>
+</Project>

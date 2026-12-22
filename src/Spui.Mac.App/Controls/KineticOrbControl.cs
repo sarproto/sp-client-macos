@@ -2,9 +2,9 @@ using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
-using TrustTunnel.Core.Models;
+using Spui.Core.Models;
 
-namespace TrustTunnel.Mac.App.Controls;
+namespace Spui.Mac.App.Controls;
 
 /// <summary>
 /// VSync-synced Avalonia kinetic orb using TopLevel.RequestAnimationFrame,

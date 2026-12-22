@@ -4,18 +4,18 @@ using Avalonia.Controls;
 using Avalonia.Platform.Storage;
 using Avalonia.Styling;
 using Avalonia.Threading;
-using TrustTunnel.AppLogic;
-using TrustTunnel.Core.Models;
-using TrustTunnel.Core.Platform;
-using TrustTunnel.Core.State;
-using TrustTunnel.Core.Toml;
-using TrustTunnel.Core.Utils;
-using TrustTunnel.Desktop;
-using TrustTunnel.Platform.Mac;
-using TrustTunnel.Presentation.Services;
-using TrustTunnel.Presentation.ViewModels;
+using Spui.AppLogic;
+using Spui.Core.Models;
+using Spui.Core.Platform;
+using Spui.Core.State;
+using Spui.Core.Toml;
+using Spui.Core.Utils;
+using Spui.Desktop;
+using Spui.Platform.Mac;
+using Spui.Presentation.Services;
+using Spui.Presentation.ViewModels;
 
-namespace TrustTunnel.Mac.App.Services;
+namespace Spui.Mac.App.Services;
 
 public static class MacAppServices
 {

@@ -1,13 +1,13 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using TrustTunnel.Engine;
+using Spui.Engine;
 
-namespace TrustTunnel.Platform.Mac;
+namespace Spui.Platform.Mac;
 
-/// <summary>macOS specifics for the official TrustTunnel client executable (arm64 / x86_64).</summary>
+/// <summary>macOS specifics for the official Spui client executable (arm64 / x86_64).</summary>
 public sealed class MacEnginePlatform : IEnginePlatform
 {
-    public string ExecutableName => "trusttunnel_client";
+    public string ExecutableName => "spui_client";
 
     public string DownloadAssetMarker =>
         RuntimeInformation.ProcessArchitecture == Architecture.Arm64

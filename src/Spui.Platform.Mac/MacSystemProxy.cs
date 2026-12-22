@@ -1,7 +1,7 @@
 using System.Text.Json;
-using TrustTunnel.Core.Platform;
+using Spui.Core.Platform;
 
-namespace TrustTunnel.Platform.Mac;
+namespace Spui.Platform.Mac;
 
 /// <summary>Shell command execution seam for macOS adapters (testable without spawning processes).</summary>
 public interface IMacCommandExecutor

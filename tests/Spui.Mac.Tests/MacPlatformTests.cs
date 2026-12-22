@@ -1,9 +1,9 @@
 using System.Net;
-using TrustTunnel.Core.Models;
-using TrustTunnel.Platform.Mac;
+using Spui.Core.Models;
+using Spui.Platform.Mac;
 using Xunit;
 
-namespace TrustTunnel.Mac.Tests;
+namespace Spui.Mac.Tests;
 
 public class MacPlatformTests
 {
@@ -79,16 +79,16 @@ public class MacPlatformTests
     [Fact]
     public void MacStartupService_CreatesAndRemovesLaunchAgentPlist()
     {
-        var tempPlist = Path.Combine(Path.GetTempPath(), $"ttui-mac-{Guid.NewGuid():N}.plist");
+        var tempPlist = Path.Combine(Path.GetTempPath(), $"spui-mac-{Guid.NewGuid():N}.plist");
         try
         {
-            var startup = new MacStartupService(tempPlist, "/Applications/TrustTunnel.app/Contents/MacOS/TrustTunnel");
+            var startup = new MacStartupService(tempPlist, "/Applications/Spui.app/Contents/MacOS/Spui");
             Assert.False(startup.IsEnabled());
 
             startup.SetEnabled(true);
             Assert.True(startup.IsEnabled());
             var xml = File.ReadAllText(tempPlist);
-            Assert.Contains("org.trusttunnel.ui", xml);
+            Assert.Contains("org.spui.ui", xml);
             Assert.Contains("--autostart", xml);
 
             startup.SetEnabled(false);
@@ -118,7 +118,7 @@ public class MacPlatformTests
     public void MacEnginePlatform_UsesExpectedMacBinaryName()
     {
         var platform = new MacEnginePlatform();
-        Assert.Equal("trusttunnel_client", platform.ExecutableName);
+        Assert.Equal("spui_client", platform.ExecutableName);
         Assert.StartsWith("macos-", platform.DownloadAssetMarker);
         Assert.Empty(platform.RuntimeFiles);
     }

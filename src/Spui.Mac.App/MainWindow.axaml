@@ -1,8 +1,8 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:controls="clr-namespace:TrustTunnel.Mac.App.Controls"
-        x:Class="TrustTunnel.Mac.App.MainWindow"
-        Title="TrustTunnel"
+        xmlns:controls="clr-namespace:Spui.Mac.App.Controls"
+        x:Class="Spui.Mac.App.MainWindow"
+        Title="Spui"
         Width="430" Height="780" MinWidth="380" MinHeight="640"
         WindowStartupLocation="CenterScreen"
         Background="#080C15">
@@ -83,7 +83,7 @@
             </Border.Background>
             <TextBlock Text="🛡" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
           </Border>
-          <TextBlock x:Name="HeaderTitle" Text="TrustTunnel" FontSize="15.5" FontWeight="SemiBold"
+          <TextBlock x:Name="HeaderTitle" Text="Spui" FontSize="15.5" FontWeight="SemiBold"
                      Foreground="#F4F7FC" VerticalAlignment="Center" />
         </StackPanel>
         <Button x:Name="ThemeBtn" Grid.Column="1" Classes="iconCircle" Width="36" Height="36"
@@ -136,7 +136,7 @@
             <TextBlock x:Name="StatusHint" Text="" FontSize="12"
                        HorizontalAlignment="Center" Foreground="#7688A6" TextAlignment="Center" Margin="0,5,0,0" />
 
-            <Button x:Name="PasteQuickBtn" Classes="pill" Content="📋 Paste tt:// link" HorizontalAlignment="Center"
+            <Button x:Name="PasteQuickBtn" Classes="pill" Content="📋 Paste sar:// link" HorizontalAlignment="Center"
                     Margin="0,14,0,0" Padding="18,10" Background="#CC17223B" Foreground="#F4F7FC"
                     Click="PasteLink_Click" IsVisible="False" />
           </StackPanel>
@@ -160,7 +160,7 @@
                        Watermark="Search servers" VerticalAlignment="Center" TextChanged="ServerSearch_Changed" />
             </Border>
             <Button Grid.Column="1" Classes="iconCircle" Content="📋" Margin="8,0,0,0"
-                    ToolTip.Tip="Paste tt:// link" Click="PasteLink_Click" />
+                    ToolTip.Tip="Paste sar:// link" Click="PasteLink_Click" />
           </Grid>
           <ScrollViewer Grid.Row="1">
             <StackPanel x:Name="ServersListPanel" Spacing="8" />

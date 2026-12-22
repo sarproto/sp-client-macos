@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Spui.Platform.Mac</RootNamespace>
+    <AssemblyName>Spui.Platform.Mac</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\shared\src\Spui.Core\Spui.Core.csproj" />
+    <ProjectReference Include="..\..\shared\src\Spui.Engine\Spui.Engine.csproj" />
+    <ProjectReference Include="..\..\shared\src\Spui.Routing\Spui.Routing.csproj" />
+    <ProjectReference Include="..\..\shared\src\Spui.Desktop\Spui.Desktop.csproj" />
+    <ProjectReference Include="..\..\shared\src\Spui.AppLogic\Spui.AppLogic.csproj" />
+    <ProjectReference Include="..\..\shared\src\Spui.Presentation\Spui.Presentation.csproj" />
+  </ItemGroup>
+</Project>

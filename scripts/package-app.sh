@@ -2,21 +2,21 @@
 set -euo pipefail
 
 RID="${1:-osx-arm64}"
-OUT="${2:-artifacts/TrustTunnel.app}"
+OUT="${2:-artifacts/Spui.app}"
 ARCHIVE="${3:-}"
 
 rm -rf "$OUT"
 mkdir -p "$OUT/Contents/MacOS" "$OUT/Contents/Resources"
 
-dotnet publish src/TrustTunnel.Mac.App/TrustTunnel.Mac.App.csproj \
+dotnet publish src/Spui.Mac.App/Spui.Mac.App.csproj \
   -c Release -r "$RID" --self-contained true -o "$OUT/Contents/MacOS"
 
 cp macos/Info.plist "$OUT/Contents/Info.plist"
-chmod +x "$OUT/Contents/MacOS/TrustTunnelMac"
+chmod +x "$OUT/Contents/MacOS/SpuiMac"
 
 if command -v codesign >/dev/null 2>&1; then
-  echo "Ad-hoc signing $OUT with macos/TrustTunnel.entitlements..."
-  codesign --force --deep --sign - --entitlements macos/TrustTunnel.entitlements "$OUT"
+  echo "Ad-hoc signing $OUT with macos/Spui.entitlements..."
+  codesign --force --deep --sign - --entitlements macos/Spui.entitlements "$OUT"
 fi
 
 if [ -n "$ARCHIVE" ]; then

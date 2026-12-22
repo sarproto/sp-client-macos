@@ -1,9 +1,9 @@
 using System.Net;
 using System.Runtime.InteropServices;
 using System.Security;
-using TrustTunnel.Core.Platform;
+using Spui.Core.Platform;
 
-namespace TrustTunnel.Platform.Mac;
+namespace Spui.Platform.Mac;
 
 public sealed class MacPrivilegeService : IPrivilegeService
 {
@@ -35,7 +35,7 @@ public sealed class MacPrivilegeService : IPrivilegeService
 /// <summary>Manages a user LaunchAgent plist for launch-at-login on macOS.</summary>
 public sealed class MacStartupService : IStartupService
 {
-    public const string Label = "org.trusttunnel.ui";
+    public const string Label = "org.spui.ui";
     private readonly string _plistPath;
     private readonly string _executablePath;
 
@@ -44,7 +44,7 @@ public sealed class MacStartupService : IStartupService
         _plistPath = plistPath ?? Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
             "Library", "LaunchAgents", $"{Label}.plist");
-        _executablePath = executablePath ?? Environment.ProcessPath ?? "/Applications/TrustTunnel.app/Contents/MacOS/TrustTunnel";
+        _executablePath = executablePath ?? Environment.ProcessPath ?? "/Applications/Spui.app/Contents/MacOS/Spui";
     }
 
     public bool IsSupported => true;
@@ -88,7 +88,7 @@ public sealed class MacStartupService : IStartupService
     }
 }
 
-/// <summary>Reports <c>tt://</c> URL scheme registration (configured via <c>CFBundleURLTypes</c> in Info.plist).</summary>
+/// <summary>Reports <c>sar://</c> URL scheme registration (configured via <c>CFBundleURLTypes</c> in Info.plist).</summary>
 public sealed class MacProtocolService : IUrlProtocolService
 {
     public bool IsSupported => OperatingSystem.IsMacOS();
