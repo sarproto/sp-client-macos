@@ -118,7 +118,7 @@ public class MacPlatformTests
     public void MacEnginePlatform_UsesExpectedMacBinaryName()
     {
         var platform = new MacEnginePlatform();
-        Assert.Equal("spui_client", platform.ExecutableName);
+        Assert.Equal("trusttunnel_client", platform.ExecutableName);
         Assert.StartsWith("macos-", platform.DownloadAssetMarker);
         Assert.Empty(platform.RuntimeFiles);
     }

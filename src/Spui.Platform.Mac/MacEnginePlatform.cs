@@ -7,7 +7,7 @@ namespace Spui.Platform.Mac;
 /// <summary>macOS specifics for the official Spui client executable (arm64 / x86_64).</summary>
 public sealed class MacEnginePlatform : IEnginePlatform
 {
-    public string ExecutableName => "spui_client";
+    public string ExecutableName => "trusttunnel_client";
 
     public string DownloadAssetMarker =>
         RuntimeInformation.ProcessArchitecture == Architecture.Arm64
