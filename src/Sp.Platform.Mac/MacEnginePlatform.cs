@@ -9,10 +9,7 @@ public sealed class MacEnginePlatform : IEnginePlatform
 {
     public string ExecutableName => "trusttunnel_client";
 
-    public string DownloadAssetMarker =>
-        RuntimeInformation.ProcessArchitecture == Architecture.Arm64
-            ? "macos-aarch64"
-            : "macos-x86_64";
+    public string DownloadAssetMarker => "macos-universal";
 
     public IReadOnlyList<string> RuntimeFiles { get; } = [];
 

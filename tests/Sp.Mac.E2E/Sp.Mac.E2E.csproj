@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\shared\src\Sp.Core\Sp.Core.csproj" />
+    <ProjectReference Include="..\..\shared\src\Sp.Engine\Sp.Engine.csproj" />
+    <ProjectReference Include="..\..\shared\src\Sp.Routing\Sp.Routing.csproj" />
+    <ProjectReference Include="..\..\shared\src\Sp.Desktop\Sp.Desktop.csproj" />
+    <ProjectReference Include="..\..\shared\src\Sp.AppLogic\Sp.AppLogic.csproj" />
+    <ProjectReference Include="..\..\src\Sp.Platform.Mac\Sp.Platform.Mac.csproj" />
+  </ItemGroup>
+</Project>

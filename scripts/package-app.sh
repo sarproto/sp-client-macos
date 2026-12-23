@@ -1,18 +1,31 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+
 RID="${1:-osx-arm64}"
 OUT="${2:-artifacts/Sp.app}"
 ARCHIVE="${3:-}"
 
+ENGINE_DIR="$ROOT/third_party/sp"
+if [ ! -x "$ENGINE_DIR/trusttunnel_client" ]; then
+  bash "$ROOT/scripts/fetch-engine.sh" "$ENGINE_DIR"
+fi
+
 rm -rf "$OUT"
-mkdir -p "$OUT/Contents/MacOS" "$OUT/Contents/Resources"
+mkdir -p "$OUT/Contents/MacOS" "$OUT/Contents/Resources" "$OUT/Contents/MacOS/engine"
 
 dotnet publish src/Sp.Mac.App/Sp.Mac.App.csproj \
   -c Release -r "$RID" --self-contained true -o "$OUT/Contents/MacOS"
 
+install -m 0755 "$ENGINE_DIR/trusttunnel_client" "$OUT/Contents/MacOS/engine/trusttunnel_client"
+if [ -f "$ENGINE_DIR/LICENSE" ]; then
+  install -m 0644 "$ENGINE_DIR/LICENSE" "$OUT/Contents/MacOS/engine/LICENSE"
+fi
+
 cp macos/Info.plist "$OUT/Contents/Info.plist"
-chmod +x "$OUT/Contents/MacOS/SpMac"
+chmod +x "$OUT/Contents/MacOS/SpMac" "$OUT/Contents/MacOS/engine/trusttunnel_client"
 
 if command -v codesign >/dev/null 2>&1; then
   echo "Ad-hoc signing $OUT with macos/Sp.entitlements..."

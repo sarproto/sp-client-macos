@@ -52,11 +52,18 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          chmod +x scripts/package-app.sh
+          chmod +x scripts/package-app.sh scripts/fetch-engine.sh scripts/e2e-test.sh
           mkdir -p artifacts
           ./scripts/package-app.sh osx-arm64 artifacts/arm64/Sp.app artifacts/sp-client-macos-osx-arm64.zip
           ./scripts/package-app.sh osx-x64 artifacts/x64/Sp.app artifacts/sp-client-macos-osx-x64.zip
+          test -x artifacts/arm64/Sp.app/Contents/MacOS/engine/trusttunnel_client
+          test -x artifacts/x64/Sp.app/Contents/MacOS/engine/trusttunnel_client
+          artifacts/arm64/Sp.app/Contents/MacOS/engine/trusttunnel_client --version
           (cd artifacts && shasum -a 256 sp-client-macos-osx-arm64.zip sp-client-macos-osx-x64.zip > SHA256SUMS.txt)
+
+      - name: End-to-end VPN traffic through real endpoint
+        shell: bash
+        run: bash scripts/e2e-test.sh
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4

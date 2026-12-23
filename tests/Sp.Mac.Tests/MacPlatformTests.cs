@@ -119,7 +119,7 @@ public class MacPlatformTests
     {
         var platform = new MacEnginePlatform();
         Assert.Equal("trusttunnel_client", platform.ExecutableName);
-        Assert.StartsWith("macos-", platform.DownloadAssetMarker);
+        Assert.Equal("macos-universal", platform.DownloadAssetMarker);
         Assert.Empty(platform.RuntimeFiles);
     }
 }

@@ -42,7 +42,7 @@ Package a `.app` bundle on macOS:
 ## Notes
 
 - For local development without pushing `sp-client-shared`, the `shared/` submodule points at the updated local shared commit; push `sp-client-shared` before running remote GitHub Actions CI.
-- On macOS, bundle the official `trusttunnel_client` binary under `engine/` (or download it via Settings → Update engine).
+- The official `trusttunnel_client` engine is downloaded and bundled into `Sp.app/Contents/MacOS/engine/` automatically by `scripts/package-app.sh` via `scripts/fetch-engine.sh` (pinned to v1.3.0 with SHA-256 verification); the app can also update it in **Settings → Update engine**.
 
 ## Installation and Gatekeeper
 
