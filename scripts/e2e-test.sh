@@ -15,10 +15,15 @@ cleanup() {
 trap cleanup EXIT
 
 check_hash() {
+    local expected="$1" file="$2" actual
     if command -v sha256sum >/dev/null 2>&1; then
-        printf '%s  %s\n' "$1" "$2" | sha256sum --check >/dev/null
+        actual="$(sha256sum "$file" | awk '{print $1}')"
     else
-        printf '%s  %s\n' "$1" "$2" | shasum -a 256 --check >/dev/null
+        actual="$(shasum -a 256 "$file" | awk '{print $1}')"
+    fi
+    if [ "$actual" != "$expected" ]; then
+        echo "error: SHA-256 mismatch for $file (expected $expected, got $actual)" >&2
+        exit 1
     fi
 }
 
@@ -44,9 +49,22 @@ cat > creds.toml <<'EOF'
 username = "e2e-user"
 password = "e2e-pass-12345"
 EOF
+cat > cert.cnf <<'EOF'
+[req]
+distinguished_name = dn
+x509_extensions = v3
+prompt = no
+
+[dn]
+CN = vpn.test
+
+[v3]
+subjectAltName = DNS:vpn.test
+basicConstraints = CA:TRUE
+keyUsage = digitalSignature,keyEncipherment,keyCertSign
+EOF
 openssl req -x509 -newkey rsa:2048 -nodes -days 30 \
-    -subj "/CN=vpn.test" -addext "subjectAltName=DNS:vpn.test" \
-    -out cert.pem -keyout key.pem >/dev/null 2>&1
+    -config cert.cnf -out cert.pem -keyout key.pem >/dev/null 2>&1
 cat > vpn.toml <<'EOF'
 listen_address = "127.0.0.1:17443"
 credentials_file = "creds.toml"

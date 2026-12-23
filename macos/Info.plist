@@ -28,6 +28,7 @@
             <key>CFBundleURLSchemes</key>
             <array>
                 <string>sar</string>
+                <string>tt</string>
             </array>
         </dict>
     </array>

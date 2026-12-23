@@ -15,9 +15,13 @@ trap 'rm -rf "$TMP"' EXIT
 echo "Downloading Sp Client v${VERSION} for macOS..."
 curl --fail --silent --show-error --location --retry 2 "$URL" -o "$TMP/$ASSET"
 if command -v sha256sum >/dev/null 2>&1; then
-    printf '%s  %s\n' "$EXPECTED" "$TMP/$ASSET" | sha256sum --check
+    ACTUAL="$(sha256sum "$TMP/$ASSET" | awk '{print $1}')"
 else
-    printf '%s  %s\n' "$EXPECTED" "$TMP/$ASSET" | shasum -a 256 --check
+    ACTUAL="$(shasum -a 256 "$TMP/$ASSET" | awk '{print $1}')"
+fi
+if [ "$ACTUAL" != "$EXPECTED" ]; then
+    echo "error: SHA-256 mismatch for $ASSET (expected $EXPECTED, got $ACTUAL)" >&2
+    exit 1
 fi
 tar -xzf "$TMP/$ASSET" -C "$TMP"
 EXE="$(find "$TMP" -type f -name trusttunnel_client | head -n 1)"
