@@ -1,8 +1,8 @@
 using System.Security.Cryptography;
 using System.Text;
-using Spui.Core.Platform;
+using Sp.Core.Platform;
 
-namespace Spui.Platform.Mac;
+namespace Sp.Platform.Mac;
 
 /// <summary>Keychain persistence abstraction so unit tests can run without macOS Keychain access.</summary>
 public interface IMacKeychainStore
@@ -18,7 +18,7 @@ public interface IMacKeychainStore
 public sealed class MacSecretProtector : ISecretProtector
 {
     public const string Prefix = "mac1:";
-    public const string KeychainService = "org.spui.ui.vault";
+    public const string KeychainService = "org.sp.ui.vault";
     public const string KeychainAccount = "master-key";
 
     private readonly IMacKeychainStore _keychain;

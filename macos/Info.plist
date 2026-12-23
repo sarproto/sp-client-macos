@@ -3,11 +3,11 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleName</key>
-    <string>Spui</string>
+    <string>Sp</string>
     <key>CFBundleDisplayName</key>
-    <string>Spui — Safe Internet</string>
+    <string>Sp — Safe Internet</string>
     <key>CFBundleIdentifier</key>
-    <string>org.spui.ui.macos</string>
+    <string>org.sp.ui.macos</string>
     <key>CFBundleVersion</key>
     <string>1.1.0</string>
     <key>CFBundleShortVersionString</key>
@@ -15,7 +15,7 @@
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleExecutable</key>
-    <string>SpuiMac</string>
+    <string>SpMac</string>
     <key>LSMinimumSystemVersion</key>
     <string>12.0</string>
     <key>NSHighResolutionCapable</key>
@@ -24,10 +24,10 @@
     <array>
         <dict>
             <key>CFBundleURLName</key>
-            <string>Spui Deep Link</string>
+            <string>Sp Deep Link</string>
             <key>CFBundleURLSchemes</key>
             <array>
-                <string>tt</string>
+                <string>sar</string>
             </array>
         </dict>
     </array>

@@ -8,12 +8,12 @@ using Avalonia.Media;
 using Avalonia.Media.Transformation;
 using Avalonia.Styling;
 using Avalonia.Threading;
-using Spui.Core.Models;
-using Spui.Mac.App.Services;
-using Spui.Presentation;
-using Spui.Presentation.ViewModels;
+using Sp.Core.Models;
+using Sp.Mac.App.Services;
+using Sp.Presentation;
+using Sp.Presentation.ViewModels;
 
-namespace Spui.Mac.App;
+namespace Sp.Mac.App;
 
 public partial class MainWindow : Window
 {
@@ -67,7 +67,7 @@ public partial class MainWindow : Window
 
     private void RefreshAll()
     {
-        HeaderTitle.Text = _main.CurrentNav.Key == "dashboard" ? "Spui" : _main.CurrentTitle;
+        HeaderTitle.Text = _main.CurrentNav.Key == "dashboard" ? "Sp" : _main.CurrentTitle;
 
         var glowColor = _main.SidebarState switch
         {

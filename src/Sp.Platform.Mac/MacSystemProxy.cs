@@ -1,7 +1,7 @@
 using System.Text.Json;
-using Spui.Core.Platform;
+using Sp.Core.Platform;
 
-namespace Spui.Platform.Mac;
+namespace Sp.Platform.Mac;
 
 /// <summary>Shell command execution seam for macOS adapters (testable without spawning processes).</summary>
 public interface IMacCommandExecutor

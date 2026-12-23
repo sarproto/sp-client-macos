@@ -1,9 +1,9 @@
 using System.Net;
 using System.Runtime.InteropServices;
 using System.Security;
-using Spui.Core.Platform;
+using Sp.Core.Platform;
 
-namespace Spui.Platform.Mac;
+namespace Sp.Platform.Mac;
 
 public sealed class MacPrivilegeService : IPrivilegeService
 {
@@ -35,7 +35,7 @@ public sealed class MacPrivilegeService : IPrivilegeService
 /// <summary>Manages a user LaunchAgent plist for launch-at-login on macOS.</summary>
 public sealed class MacStartupService : IStartupService
 {
-    public const string Label = "org.spui.ui";
+    public const string Label = "org.sp.ui";
     private readonly string _plistPath;
     private readonly string _executablePath;
 
@@ -44,7 +44,7 @@ public sealed class MacStartupService : IStartupService
         _plistPath = plistPath ?? Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
             "Library", "LaunchAgents", $"{Label}.plist");
-        _executablePath = executablePath ?? Environment.ProcessPath ?? "/Applications/Spui.app/Contents/MacOS/Spui";
+        _executablePath = executablePath ?? Environment.ProcessPath ?? "/Applications/Sp.app/Contents/MacOS/Sp";
     }
 
     public bool IsSupported => true;

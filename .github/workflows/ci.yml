@@ -44,9 +44,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          dotnet restore Spui.Mac.slnx
-          dotnet build Spui.Mac.slnx -c Release --no-restore
-          dotnet test Spui.Mac.slnx -c Release --no-build --logger "trx;LogFileName=macos-tests.trx" --results-directory artifacts/test-results
+          dotnet restore Sp.Mac.slnx
+          dotnet build Sp.Mac.slnx -c Release --no-restore
+          dotnet test Sp.Mac.slnx -c Release --no-build --logger "trx;LogFileName=macos-tests.trx" --results-directory artifacts/test-results
 
       - name: Package macOS app bundles (arm64 & x64)
         shell: bash
@@ -54,17 +54,17 @@ jobs:
           set -euo pipefail
           chmod +x scripts/package-app.sh
           mkdir -p artifacts
-          ./scripts/package-app.sh osx-arm64 artifacts/arm64/Spui.app artifacts/spui-client-macos-osx-arm64.zip
-          ./scripts/package-app.sh osx-x64 artifacts/x64/Spui.app artifacts/spui-client-macos-osx-x64.zip
-          (cd artifacts && shasum -a 256 spui-client-macos-osx-arm64.zip spui-client-macos-osx-x64.zip > SHA256SUMS.txt)
+          ./scripts/package-app.sh osx-arm64 artifacts/arm64/Sp.app artifacts/sp-client-macos-osx-arm64.zip
+          ./scripts/package-app.sh osx-x64 artifacts/x64/Sp.app artifacts/sp-client-macos-osx-x64.zip
+          (cd artifacts && shasum -a 256 sp-client-macos-osx-arm64.zip sp-client-macos-osx-x64.zip > SHA256SUMS.txt)
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: spui-client-macos-builds
+          name: sp-client-macos-builds
           path: |
-            artifacts/spui-client-macos-osx-arm64.zip
-            artifacts/spui-client-macos-osx-x64.zip
+            artifacts/sp-client-macos-osx-arm64.zip
+            artifacts/sp-client-macos-osx-x64.zip
             artifacts/SHA256SUMS.txt
           if-no-files-found: error
 
@@ -86,8 +86,8 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           gh release create "$TAG" \
-            artifacts/spui-client-macos-osx-arm64.zip \
-            artifacts/spui-client-macos-osx-x64.zip \
+            artifacts/sp-client-macos-osx-arm64.zip \
+            artifacts/sp-client-macos-osx-x64.zip \
             artifacts/SHA256SUMS.txt \
             --target "$SHA" \
             --title "macOS build ${{ github.run_number }}" \
@@ -103,9 +103,9 @@ jobs:
           SHA: ${{ github.sha }}
         run: |
           gh release create "$TAG" \
-            artifacts/spui-client-macos-osx-arm64.zip \
-            artifacts/spui-client-macos-osx-x64.zip \
+            artifacts/sp-client-macos-osx-arm64.zip \
+            artifacts/sp-client-macos-osx-x64.zip \
             artifacts/SHA256SUMS.txt \
             --target "$SHA" \
-            --title "Spui UI for macOS $TAG" \
+            --title "Sp UI for macOS $TAG" \
             --generate-notes

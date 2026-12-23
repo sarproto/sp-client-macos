@@ -1,9 +1,9 @@
 using System.Net;
-using Spui.Core.Models;
-using Spui.Platform.Mac;
+using Sp.Core.Models;
+using Sp.Platform.Mac;
 using Xunit;
 
-namespace Spui.Mac.Tests;
+namespace Sp.Mac.Tests;
 
 public class MacPlatformTests
 {
@@ -79,16 +79,16 @@ public class MacPlatformTests
     [Fact]
     public void MacStartupService_CreatesAndRemovesLaunchAgentPlist()
     {
-        var tempPlist = Path.Combine(Path.GetTempPath(), $"spui-mac-{Guid.NewGuid():N}.plist");
+        var tempPlist = Path.Combine(Path.GetTempPath(), $"sp-mac-{Guid.NewGuid():N}.plist");
         try
         {
-            var startup = new MacStartupService(tempPlist, "/Applications/Spui.app/Contents/MacOS/Spui");
+            var startup = new MacStartupService(tempPlist, "/Applications/Sp.app/Contents/MacOS/Sp");
             Assert.False(startup.IsEnabled());
 
             startup.SetEnabled(true);
             Assert.True(startup.IsEnabled());
             var xml = File.ReadAllText(tempPlist);
-            Assert.Contains("org.spui.ui", xml);
+            Assert.Contains("org.sp.ui", xml);
             Assert.Contains("--autostart", xml);
 
             startup.SetEnabled(false);

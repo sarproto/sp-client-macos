@@ -1,6 +1,6 @@
 using Avalonia;
 
-namespace Spui.Mac.App;
+namespace Sp.Mac.App;
 
 internal static class Program
 {

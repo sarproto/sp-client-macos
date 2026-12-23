@@ -1,9 +1,9 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
-using Spui.Mac.App.Services;
+using Sp.Mac.App.Services;
 
-namespace Spui.Mac.App;
+namespace Sp.Mac.App;
 
 public sealed class App : Application
 {

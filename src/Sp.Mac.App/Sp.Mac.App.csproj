@@ -2,8 +2,8 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
-    <RootNamespace>Spui.Mac.App</RootNamespace>
-    <AssemblyName>SpuiMac</AssemblyName>
+    <RootNamespace>Sp.Mac.App</RootNamespace>
+    <AssemblyName>SpMac</AssemblyName>
     <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
   </PropertyGroup>
@@ -17,12 +17,12 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\shared\src\Spui.Core\Spui.Core.csproj" />
-    <ProjectReference Include="..\..\shared\src\Spui.Engine\Spui.Engine.csproj" />
-    <ProjectReference Include="..\..\shared\src\Spui.Routing\Spui.Routing.csproj" />
-    <ProjectReference Include="..\..\shared\src\Spui.Desktop\Spui.Desktop.csproj" />
-    <ProjectReference Include="..\..\shared\src\Spui.AppLogic\Spui.AppLogic.csproj" />
-    <ProjectReference Include="..\..\shared\src\Spui.Presentation\Spui.Presentation.csproj" />
-    <ProjectReference Include="..\Spui.Platform.Mac\Spui.Platform.Mac.csproj" />
+    <ProjectReference Include="..\..\shared\src\Sp.Core\Sp.Core.csproj" />
+    <ProjectReference Include="..\..\shared\src\Sp.Engine\Sp.Engine.csproj" />
+    <ProjectReference Include="..\..\shared\src\Sp.Routing\Sp.Routing.csproj" />
+    <ProjectReference Include="..\..\shared\src\Sp.Desktop\Sp.Desktop.csproj" />
+    <ProjectReference Include="..\..\shared\src\Sp.AppLogic\Sp.AppLogic.csproj" />
+    <ProjectReference Include="..\..\shared\src\Sp.Presentation\Sp.Presentation.csproj" />
+    <ProjectReference Include="..\Sp.Platform.Mac\Sp.Platform.Mac.csproj" />
   </ItemGroup>
 </Project>

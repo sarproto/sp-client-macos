@@ -12,10 +12,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\shared\src\Spui.Core\Spui.Core.csproj" />
-    <ProjectReference Include="..\..\shared\src\Spui.Engine\Spui.Engine.csproj" />
-    <ProjectReference Include="..\..\shared\src\Spui.AppLogic\Spui.AppLogic.csproj" />
-    <ProjectReference Include="..\..\shared\src\Spui.Presentation\Spui.Presentation.csproj" />
-    <ProjectReference Include="..\..\src\Spui.Platform.Mac\Spui.Platform.Mac.csproj" />
+    <ProjectReference Include="..\..\shared\src\Sp.Core\Sp.Core.csproj" />
+    <ProjectReference Include="..\..\shared\src\Sp.Engine\Sp.Engine.csproj" />
+    <ProjectReference Include="..\..\shared\src\Sp.AppLogic\Sp.AppLogic.csproj" />
+    <ProjectReference Include="..\..\shared\src\Sp.Presentation\Sp.Presentation.csproj" />
+    <ProjectReference Include="..\..\src\Sp.Platform.Mac\Sp.Platform.Mac.csproj" />
   </ItemGroup>
 </Project>

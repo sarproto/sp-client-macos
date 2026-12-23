@@ -1,10 +1,10 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using Spui.Engine;
+using Sp.Engine;
 
-namespace Spui.Platform.Mac;
+namespace Sp.Platform.Mac;
 
-/// <summary>macOS specifics for the official Spui client executable (arm64 / x86_64).</summary>
+/// <summary>macOS specifics for the official Sp client executable (arm64 / x86_64).</summary>
 public sealed class MacEnginePlatform : IEnginePlatform
 {
     public string ExecutableName => "trusttunnel_client";

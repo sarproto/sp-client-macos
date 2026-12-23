@@ -1,8 +1,8 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:controls="clr-namespace:Spui.Mac.App.Controls"
-        x:Class="Spui.Mac.App.MainWindow"
-        Title="Spui"
+        xmlns:controls="clr-namespace:Sp.Mac.App.Controls"
+        x:Class="Sp.Mac.App.MainWindow"
+        Title="Sp"
         Width="430" Height="780" MinWidth="380" MinHeight="640"
         WindowStartupLocation="CenterScreen"
         Background="#080C15">
@@ -83,7 +83,7 @@
             </Border.Background>
             <TextBlock Text="🛡" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
           </Border>
-          <TextBlock x:Name="HeaderTitle" Text="Spui" FontSize="15.5" FontWeight="SemiBold"
+          <TextBlock x:Name="HeaderTitle" Text="Sp" FontSize="15.5" FontWeight="SemiBold"
                      Foreground="#F4F7FC" VerticalAlignment="Center" />
         </StackPanel>
         <Button x:Name="ThemeBtn" Grid.Column="1" Classes="iconCircle" Width="36" Height="36"

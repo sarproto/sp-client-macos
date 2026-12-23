@@ -4,18 +4,18 @@ using Avalonia.Controls;
 using Avalonia.Platform.Storage;
 using Avalonia.Styling;
 using Avalonia.Threading;
-using Spui.AppLogic;
-using Spui.Core.Models;
-using Spui.Core.Platform;
-using Spui.Core.State;
-using Spui.Core.Toml;
-using Spui.Core.Utils;
-using Spui.Desktop;
-using Spui.Platform.Mac;
-using Spui.Presentation.Services;
-using Spui.Presentation.ViewModels;
+using Sp.AppLogic;
+using Sp.Core.Models;
+using Sp.Core.Platform;
+using Sp.Core.State;
+using Sp.Core.Toml;
+using Sp.Core.Utils;
+using Sp.Desktop;
+using Sp.Platform.Mac;
+using Sp.Presentation.Services;
+using Sp.Presentation.ViewModels;
 
-namespace Spui.Mac.App.Services;
+namespace Sp.Mac.App.Services;
 
 public static class MacAppServices
 {
