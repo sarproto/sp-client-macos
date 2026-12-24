@@ -1,9 +1,9 @@
 using System.Net;
 using System.Runtime.InteropServices;
 using System.Security;
-using St.Core.Platform;
+using Saturn.Core.Platform;
 
-namespace St.Platform.Mac;
+namespace Saturn.Platform.Mac;
 
 public sealed class MacPrivilegeService : IPrivilegeService
 {
@@ -25,7 +25,7 @@ public sealed class MacPrivilegeService : IPrivilegeService
         var userHome = MacAppPaths.CreateDefault().Root;
         var shellParts = new List<string>
         {
-            $"STUI_HOME={PosixQuote(userHome)}",
+            $"SATURN_HOME={PosixQuote(userHome)}",
             PosixQuote(ExecutablePath),
         };
         foreach (var arg in SplitArguments(arguments))
@@ -83,7 +83,7 @@ public sealed class MacPrivilegeService : IPrivilegeService
 /// <summary>Manages a user LaunchAgent plist for launch-at-login on macOS.</summary>
 public sealed class MacStartupService : IStartupService
 {
-    public const string Label = "org.st.ui";
+    public const string Label = "org.saturn.ui";
     private readonly string _plistPath;
     private readonly string _executablePath;
 
@@ -92,7 +92,7 @@ public sealed class MacStartupService : IStartupService
         _plistPath = plistPath ?? Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
             "Library", "LaunchAgents", $"{Label}.plist");
-        _executablePath = executablePath ?? Environment.ProcessPath ?? "/Applications/St.app/Contents/MacOS/StMac";
+        _executablePath = executablePath ?? Environment.ProcessPath ?? "/Applications/Saturn.app/Contents/MacOS/SaturnMac";
     }
 
     public bool IsSupported => true;
@@ -136,7 +136,7 @@ public sealed class MacStartupService : IStartupService
     }
 }
 
-/// <summary>Reports <c>sar://</c> / <c>tt://</c> URL scheme registration (configured via <c>CFBundleURLTypes</c> in Info.plist).</summary>
+/// <summary>Reports <c>saturn://</c> / <c>tt://</c> URL scheme registration (configured via <c>CFBundleURLTypes</c> in Info.plist).</summary>
 public sealed class MacProtocolService : IUrlProtocolService
 {
     public bool IsSupported => OperatingSystem.IsMacOS();

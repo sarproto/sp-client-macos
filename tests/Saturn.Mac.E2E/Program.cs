@@ -1,10 +1,10 @@
 using System.Net;
 using System.Net.Sockets;
-using St.Core.Models;
-using St.Core.Platform;
-using St.Core.Toml;
-using St.Desktop;
-using St.Platform.Mac;
+using Saturn.Core.Models;
+using Saturn.Core.Platform;
+using Saturn.Core.Toml;
+using Saturn.Desktop;
+using Saturn.Platform.Mac;
 
 static int FreePort()
 {
@@ -17,11 +17,11 @@ static int FreePort()
 
 if (args.Length < 3)
 {
-    Console.Error.WriteLine("usage: St.Mac.E2E <tt-link-file-or-value> <engine-dir> <target-url>");
+    Console.Error.WriteLine("usage: Saturn.Mac.E2E <tt-link-file-or-value> <engine-dir> <target-url>");
     return 2;
 }
 
-var link = args[0].StartsWith("tt://") || args[0].StartsWith("sar://")
+var link = args[0].StartsWith("saturn://") || args[0].StartsWith("tt://") || args[0].StartsWith("saturn://")
     ? args[0].Trim()
     : File.ReadAllText(args[0]).Trim();
 var imported = ProfileImporter.Import(link);

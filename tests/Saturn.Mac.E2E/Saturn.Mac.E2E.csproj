@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\shared\src\Saturn.Core\Saturn.Core.csproj" />
+    <ProjectReference Include="..\..\shared\src\Saturn.Engine\Saturn.Engine.csproj" />
+    <ProjectReference Include="..\..\shared\src\Saturn.Routing\Saturn.Routing.csproj" />
+    <ProjectReference Include="..\..\shared\src\Saturn.Desktop\Saturn.Desktop.csproj" />
+    <ProjectReference Include="..\..\shared\src\Saturn.AppLogic\Saturn.AppLogic.csproj" />
+    <ProjectReference Include="..\..\src\Saturn.Platform.Mac\Saturn.Platform.Mac.csproj" />
+  </ItemGroup>
+</Project>

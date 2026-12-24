@@ -5,10 +5,10 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
 RID="${1:-osx-arm64}"
-OUT="${2:-artifacts/St.app}"
+OUT="${2:-artifacts/Saturn.app}"
 ARCHIVE="${3:-}"
 
-ENGINE_DIR="$ROOT/third_party/st"
+ENGINE_DIR="$ROOT/third_party/saturn"
 if [ ! -x "$ENGINE_DIR/trusttunnel_client" ]; then
   bash "$ROOT/scripts/fetch-engine.sh" "$ENGINE_DIR"
 fi
@@ -16,7 +16,7 @@ fi
 rm -rf "$OUT"
 mkdir -p "$OUT/Contents/MacOS" "$OUT/Contents/Resources" "$OUT/Contents/MacOS/engine"
 
-dotnet publish src/St.Mac.App/St.Mac.App.csproj \
+dotnet publish src/Saturn.Mac.App/Saturn.Mac.App.csproj \
   -c Release -r "$RID" --self-contained true -o "$OUT/Contents/MacOS"
 
 install -m 0755 "$ENGINE_DIR/trusttunnel_client" "$OUT/Contents/MacOS/engine/trusttunnel_client"
@@ -28,11 +28,11 @@ cp macos/Info.plist "$OUT/Contents/Info.plist"
 if [ -f "$ROOT/macos/AppIcon.icns" ]; then
   install -m 0644 "$ROOT/macos/AppIcon.icns" "$OUT/Contents/Resources/AppIcon.icns"
 fi
-chmod +x "$OUT/Contents/MacOS/StMac" "$OUT/Contents/MacOS/engine/trusttunnel_client"
+chmod +x "$OUT/Contents/MacOS/SaturnMac" "$OUT/Contents/MacOS/engine/trusttunnel_client"
 
 if command -v codesign >/dev/null 2>&1; then
-  echo "Ad-hoc signing $OUT with macos/St.entitlements..."
-  codesign --force --deep --sign - --entitlements macos/St.entitlements "$OUT"
+  echo "Ad-hoc signing $OUT with macos/Saturn.entitlements..."
+  codesign --force --deep --sign - --entitlements macos/Saturn.entitlements "$OUT"
 fi
 
 if [ -n "$ARCHIVE" ]; then

@@ -1,9 +1,9 @@
 using System.Security.Cryptography;
 using System.Text;
-using St.Core.Platform;
-using St.Core.Utils;
+using Saturn.Core.Platform;
+using Saturn.Core.Utils;
 
-namespace St.Platform.Mac;
+namespace Saturn.Platform.Mac;
 
 /// <summary>Keychain persistence abstraction so unit tests can run without macOS Keychain access.</summary>
 public interface IMacKeychainStore
@@ -19,7 +19,7 @@ public interface IMacKeychainStore
 public sealed class MacSecretProtector : ISecretProtector
 {
     public const string Prefix = "mac1:";
-    public const string KeychainService = "org.st.ui.vault";
+    public const string KeychainService = "org.saturn.ui.vault";
     public const string KeychainAccount = "master-key";
 
     private readonly IMacKeychainStore _keychain;

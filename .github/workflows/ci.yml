@@ -44,9 +44,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          dotnet restore St.Mac.slnx
-          dotnet build St.Mac.slnx -c Release --no-restore
-          dotnet test St.Mac.slnx -c Release --no-build --logger "trx;LogFileName=macos-tests.trx" --results-directory artifacts/test-results
+          dotnet restore Saturn.Mac.slnx
+          dotnet build Saturn.Mac.slnx -c Release --no-restore
+          dotnet test Saturn.Mac.slnx -c Release --no-build --logger "trx;LogFileName=macos-tests.trx" --results-directory artifacts/test-results
 
       - name: Package macOS app bundles (arm64 & x64)
         shell: bash
@@ -54,13 +54,13 @@ jobs:
           set -euo pipefail
           chmod +x scripts/package-app.sh scripts/fetch-engine.sh scripts/e2e-test.sh
           mkdir -p artifacts
-          ./scripts/package-app.sh osx-arm64 artifacts/arm64/St.app artifacts/st-client-macos-osx-arm64.zip
-          ./scripts/package-app.sh osx-x64 artifacts/x64/St.app artifacts/st-client-macos-osx-x64.zip
-          test -x artifacts/arm64/St.app/Contents/MacOS/engine/trusttunnel_client
-          test -x artifacts/x64/St.app/Contents/MacOS/engine/trusttunnel_client
-          test -f artifacts/arm64/St.app/Contents/Resources/AppIcon.icns
-          artifacts/arm64/St.app/Contents/MacOS/engine/trusttunnel_client --version
-          (cd artifacts && shasum -a 256 st-client-macos-osx-arm64.zip st-client-macos-osx-x64.zip > SHA256SUMS.txt)
+          ./scripts/package-app.sh osx-arm64 artifacts/arm64/Saturn.app artifacts/saturn-client-macos-osx-arm64.zip
+          ./scripts/package-app.sh osx-x64 artifacts/x64/Saturn.app artifacts/saturn-client-macos-osx-x64.zip
+          test -x artifacts/arm64/Saturn.app/Contents/MacOS/engine/trusttunnel_client
+          test -x artifacts/x64/Saturn.app/Contents/MacOS/engine/trusttunnel_client
+          test -f artifacts/arm64/Saturn.app/Contents/Resources/AppIcon.icns
+          artifacts/arm64/Saturn.app/Contents/MacOS/engine/trusttunnel_client --version
+          (cd artifacts && shasum -a 256 saturn-client-macos-osx-arm64.zip saturn-client-macos-osx-x64.zip > SHA256SUMS.txt)
 
       - name: End-to-end VPN traffic through real endpoint
         shell: bash
@@ -69,10 +69,10 @@ jobs:
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: st-client-macos-builds
+          name: saturn-client-macos-builds
           path: |
-            artifacts/st-client-macos-osx-arm64.zip
-            artifacts/st-client-macos-osx-x64.zip
+            artifacts/saturn-client-macos-osx-arm64.zip
+            artifacts/saturn-client-macos-osx-x64.zip
             artifacts/SHA256SUMS.txt
           if-no-files-found: error
 
@@ -95,7 +95,7 @@ jobs:
       - name: Download build artifacts
         uses: actions/download-artifact@v4
         with:
-          name: st-client-macos-builds
+          name: saturn-client-macos-builds
           path: artifacts
 
       - name: Publish build pre-release (main)
@@ -110,14 +110,14 @@ jobs:
           set -euo pipefail
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" \
-              artifacts/st-client-macos-osx-arm64.zip \
-              artifacts/st-client-macos-osx-x64.zip \
+              artifacts/saturn-client-macos-osx-arm64.zip \
+              artifacts/saturn-client-macos-osx-x64.zip \
               artifacts/SHA256SUMS.txt \
               --clobber
           else
             gh release create "$TAG" \
-              artifacts/st-client-macos-osx-arm64.zip \
-              artifacts/st-client-macos-osx-x64.zip \
+              artifacts/saturn-client-macos-osx-arm64.zip \
+              artifacts/saturn-client-macos-osx-x64.zip \
               artifacts/SHA256SUMS.txt \
               --target "$SHA" \
               --title "macOS build ${{ github.run_number }}" \
@@ -136,18 +136,18 @@ jobs:
           set -euo pipefail
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" \
-              artifacts/st-client-macos-osx-arm64.zip \
-              artifacts/st-client-macos-osx-x64.zip \
+              artifacts/saturn-client-macos-osx-arm64.zip \
+              artifacts/saturn-client-macos-osx-x64.zip \
               artifacts/SHA256SUMS.txt \
               --clobber
-            gh release edit "$TAG" --title "SarTun for macOS $TAG" --latest
+            gh release edit "$TAG" --title "Saturn for macOS $TAG" --latest
           else
             gh release create "$TAG" \
-              artifacts/st-client-macos-osx-arm64.zip \
-              artifacts/st-client-macos-osx-x64.zip \
+              artifacts/saturn-client-macos-osx-arm64.zip \
+              artifacts/saturn-client-macos-osx-x64.zip \
               artifacts/SHA256SUMS.txt \
               --target "$SHA" \
-              --title "SarTun for macOS $TAG" \
+              --title "Saturn for macOS $TAG" \
               --latest \
               --generate-notes
           fi

@@ -1,15 +1,15 @@
-using St.Core.Platform;
+using Saturn.Core.Platform;
 
-namespace St.Platform.Mac;
+namespace Saturn.Platform.Mac;
 
-/// <summary>Standard macOS application storage paths (~/Library/Application Support/StUI).</summary>
+/// <summary>Standard macOS application storage paths (~/Library/Application Support/Saturn).</summary>
 public static class MacAppPaths
 {
-    public const string DefaultFolderName = "StUI";
+    public const string DefaultFolderName = "Saturn";
 
     public static AppPaths CreateDefault(string? bundledEngineDirectory = null)
     {
-        var overrideRoot = Environment.GetEnvironmentVariable("STUI_HOME");
+        var overrideRoot = Environment.GetEnvironmentVariable("SATURN_HOME");
         var root = !string.IsNullOrWhiteSpace(overrideRoot)
             ? overrideRoot
             : Path.Combine(

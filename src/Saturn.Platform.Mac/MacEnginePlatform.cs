@@ -1,10 +1,10 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using St.Engine;
+using Saturn.Engine;
 
-namespace St.Platform.Mac;
+namespace Saturn.Platform.Mac;
 
-/// <summary>macOS specifics for the official St client executable (arm64 / x86_64).</summary>
+/// <summary>macOS specifics for the official Saturn client executable (arm64 / x86_64).</summary>
 public sealed class MacEnginePlatform : IEnginePlatform
 {
     public string ExecutableName => "trusttunnel_client";

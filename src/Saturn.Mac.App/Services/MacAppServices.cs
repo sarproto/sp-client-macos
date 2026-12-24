@@ -6,18 +6,18 @@ using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Avalonia.Styling;
 using Avalonia.Threading;
-using St.AppLogic;
-using St.Core.Models;
-using St.Core.Platform;
-using St.Core.State;
-using St.Core.Toml;
-using St.Core.Utils;
-using St.Desktop;
-using St.Platform.Mac;
-using St.Presentation.Services;
-using St.Presentation.ViewModels;
+using Saturn.AppLogic;
+using Saturn.Core.Models;
+using Saturn.Core.Platform;
+using Saturn.Core.State;
+using Saturn.Core.Toml;
+using Saturn.Core.Utils;
+using Saturn.Desktop;
+using Saturn.Platform.Mac;
+using Saturn.Presentation.Services;
+using Saturn.Presentation.ViewModels;
 
-namespace St.Mac.App.Services;
+namespace Saturn.Mac.App.Services;
 
 public static class MacAppServices
 {

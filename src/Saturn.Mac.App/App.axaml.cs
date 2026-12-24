@@ -2,12 +2,12 @@ using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
-using St.Core.Models;
-using St.Core.Toml;
-using St.Core.Utils;
-using St.Mac.App.Services;
+using Saturn.Core.Models;
+using Saturn.Core.Toml;
+using Saturn.Core.Utils;
+using Saturn.Mac.App.Services;
 
-namespace St.Mac.App;
+namespace Saturn.Mac.App;
 
 public sealed class App : Application
 {

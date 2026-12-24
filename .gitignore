@@ -15,7 +15,7 @@ TestResults/
 *.log
 xcuserdata/
 DerivedData/
-St.app/
+Saturn.app/
 *.dmg
 *.zip
-third_party/st/
+third_party/saturn/

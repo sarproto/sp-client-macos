@@ -1,9 +1,9 @@
 using System.Net;
-using St.Core.Models;
-using St.Platform.Mac;
+using Saturn.Core.Models;
+using Saturn.Platform.Mac;
 using Xunit;
 
-namespace St.Mac.Tests;
+namespace Saturn.Mac.Tests;
 
 public class MacPlatformTests
 {
@@ -86,13 +86,13 @@ public class MacPlatformTests
         var tempPlist = Path.Combine(Path.GetTempPath(), $"st-mac-{Guid.NewGuid():N}.plist");
         try
         {
-            var startup = new MacStartupService(tempPlist, "/Applications/St.app/Contents/MacOS/StMac");
+            var startup = new MacStartupService(tempPlist, "/Applications/Saturn.app/Contents/MacOS/SaturnMac");
             Assert.False(startup.IsEnabled());
 
             startup.SetEnabled(true);
             Assert.True(startup.IsEnabled());
             var xml = File.ReadAllText(tempPlist);
-            Assert.Contains("org.st.ui", xml);
+            Assert.Contains("org.saturn.ui", xml);
             Assert.Contains("--autostart", xml);
 
             startup.SetEnabled(false);

@@ -37,8 +37,8 @@ ENDPOINT="$(find "$WORK" -type f -name trusttunnel_endpoint | head -n 1)"
 test -n "$ENDPOINT"
 chmod +x "$ENDPOINT"
 
-bash "$ROOT/scripts/fetch-engine.sh" "$ROOT/third_party/st"
-ENGINE="$ROOT/third_party/st/trusttunnel_client"
+bash "$ROOT/scripts/fetch-engine.sh" "$ROOT/third_party/saturn"
+ENGINE="$ROOT/third_party/saturn/trusttunnel_client"
 test -x "$ENGINE"
 
 RUN="$WORK/run"
@@ -113,4 +113,4 @@ LINK="$("$ENDPOINT" vpn.toml hosts.toml -c e2e-user -a 127.0.0.1:17443 --format 
 test "${LINK:0:5}" = "tt://"
 
 cd "$ROOT"
-dotnet run --project tests/St.Mac.E2E/St.Mac.E2E.csproj -c Release -- "$LINK" "$ROOT/third_party/st" "http://127.0.0.1:18080/"
+dotnet run --project tests/Saturn.Mac.E2E/Saturn.Mac.E2E.csproj -c Release -- "$LINK" "$ROOT/third_party/saturn" "http://127.0.0.1:18080/"

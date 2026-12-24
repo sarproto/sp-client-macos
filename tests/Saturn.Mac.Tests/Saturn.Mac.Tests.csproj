@@ -12,10 +12,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\shared\src\St.Core\St.Core.csproj" />
-    <ProjectReference Include="..\..\shared\src\St.Engine\St.Engine.csproj" />
-    <ProjectReference Include="..\..\shared\src\St.AppLogic\St.AppLogic.csproj" />
-    <ProjectReference Include="..\..\shared\src\St.Presentation\St.Presentation.csproj" />
-    <ProjectReference Include="..\..\src\St.Platform.Mac\St.Platform.Mac.csproj" />
+    <ProjectReference Include="..\..\shared\src\Saturn.Core\Saturn.Core.csproj" />
+    <ProjectReference Include="..\..\shared\src\Saturn.Engine\Saturn.Engine.csproj" />
+    <ProjectReference Include="..\..\shared\src\Saturn.AppLogic\Saturn.AppLogic.csproj" />
+    <ProjectReference Include="..\..\shared\src\Saturn.Presentation\Saturn.Presentation.csproj" />
+    <ProjectReference Include="..\..\src\Saturn.Platform.Mac\Saturn.Platform.Mac.csproj" />
   </ItemGroup>
 </Project>

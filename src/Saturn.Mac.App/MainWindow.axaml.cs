@@ -8,12 +8,12 @@ using Avalonia.Media;
 using Avalonia.Media.Transformation;
 using Avalonia.Styling;
 using Avalonia.Threading;
-using St.Core.Models;
-using St.Mac.App.Services;
-using St.Presentation;
-using St.Presentation.ViewModels;
+using Saturn.Core.Models;
+using Saturn.Mac.App.Services;
+using Saturn.Presentation;
+using Saturn.Presentation.ViewModels;
 
-namespace St.Mac.App;
+namespace Saturn.Mac.App;
 
 public partial class MainWindow : Window
 {
@@ -125,7 +125,7 @@ public partial class MainWindow : Window
 
     private void RefreshAll()
     {
-        HeaderTitle.Text = _main.CurrentNav.Key == "dashboard" ? "St" : _main.CurrentTitle;
+        HeaderTitle.Text = _main.CurrentNav.Key == "dashboard" ? "Saturn" : _main.CurrentTitle;
 
         var glowColor = _main.SidebarState switch
         {
