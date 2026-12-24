@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using Sp.Core.Platform;
+using Sp.Core.Utils;
 
 namespace Sp.Platform.Mac;
 
@@ -23,6 +24,7 @@ public sealed class MacSecretProtector : ISecretProtector
 
     private readonly IMacKeychainStore _keychain;
     private readonly Base64SecretProtector _legacy = new();
+    private readonly object _keyLock = new();
     private byte[]? _cachedKey;
 
     public MacSecretProtector(IMacKeychainStore? keychain = null)
@@ -49,8 +51,9 @@ public sealed class MacSecretProtector : ISecretProtector
             ciphertext.CopyTo(payload, 28);
             return Prefix + Convert.ToBase64String(payload);
         }
-        catch
+        catch (Exception ex)
         {
+            AppLog.Warn("secrets", "macOS Keychain encryption failed; falling back to legacy encoding: " + ex.Message);
             return _legacy.Protect(value);
         }
     }
@@ -73,8 +76,9 @@ public sealed class MacSecretProtector : ISecretProtector
                 aes.Decrypt(nonce, ciphertext, tag, plaintext);
                 return Encoding.UTF8.GetString(plaintext);
             }
-            catch
+            catch (Exception ex)
             {
+                AppLog.Warn("secrets", "macOS Keychain decryption failed: " + ex.Message);
                 return "";
             }
         }
@@ -85,21 +89,24 @@ public sealed class MacSecretProtector : ISecretProtector
 
     private byte[] GetOrCreateMasterKey()
     {
-        if (_cachedKey != null) return _cachedKey;
-        var existing = _keychain.GetPassword(KeychainService, KeychainAccount);
-        if (!string.IsNullOrWhiteSpace(existing))
+        lock (_keyLock)
         {
-            var decoded = Convert.FromBase64String(existing);
-            if (decoded.Length == 32)
+            if (_cachedKey != null) return _cachedKey;
+            var existing = _keychain.GetPassword(KeychainService, KeychainAccount);
+            if (!string.IsNullOrWhiteSpace(existing))
             {
-                _cachedKey = decoded;
-                return _cachedKey;
+                var decoded = Convert.FromBase64String(existing);
+                if (decoded.Length == 32)
+                {
+                    _cachedKey = decoded;
+                    return _cachedKey;
+                }
             }
+            var created = RandomNumberGenerator.GetBytes(32);
+            _keychain.SetPassword(KeychainService, KeychainAccount, Convert.ToBase64String(created));
+            _cachedKey = created;
+            return _cachedKey;
         }
-        var created = RandomNumberGenerator.GetBytes(32);
-        _keychain.SetPassword(KeychainService, KeychainAccount, Convert.ToBase64String(created));
-        _cachedKey = created;
-        return _cachedKey;
     }
 }
 
@@ -110,8 +117,11 @@ public sealed class SecurityCliKeychainStore : IMacKeychainStore
     {
         if (!OperatingSystem.IsMacOS())
             throw new PlatformNotSupportedException("macOS Keychain is only available on macOS.");
-        MacCommandRunner.Run("/usr/bin/security",
-            ["add-generic-password", "-U", "-s", service, "-a", account, "-w", secret]);
+        static string Escape(string s) => s.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\n", "").Replace("\r", "");
+        var command = $"add-generic-password -U -s \"{Escape(service)}\" -a \"{Escape(account)}\" -w \"{Escape(secret)}\"\n";
+        var (code, _) = MacCommandRunner.RunWithInput("/usr/bin/security", ["-i"], command);
+        if (code != 0)
+            throw new InvalidOperationException($"/usr/bin/security failed to store Keychain item (exit code {code}).");
     }
 
     public string? GetPassword(string service, string account)

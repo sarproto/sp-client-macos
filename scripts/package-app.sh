@@ -25,6 +25,9 @@ if [ -f "$ENGINE_DIR/LICENSE" ]; then
 fi
 
 cp macos/Info.plist "$OUT/Contents/Info.plist"
+if [ -f "$ROOT/macos/AppIcon.icns" ]; then
+  install -m 0644 "$ROOT/macos/AppIcon.icns" "$OUT/Contents/Resources/AppIcon.icns"
+fi
 chmod +x "$OUT/Contents/MacOS/SpMac" "$OUT/Contents/MacOS/engine/trusttunnel_client"
 
 if command -v codesign >/dev/null 2>&1; then

@@ -106,7 +106,7 @@
                         <GradientStop Color="#8B5CF6" Offset="1" />
                       </LinearGradientBrush>
                     </Border.Background>
-                    <TextBlock x:Name="HeroInitial" Text="T" FontSize="12.5" FontWeight="Bold" Foreground="White"
+                    <TextBlock x:Name="HeroInitial" Text="S" FontSize="12.5" FontWeight="Bold" Foreground="White"
                                HorizontalAlignment="Center" VerticalAlignment="Center" />
                   </Border>
                   <TextBlock x:Name="HeroName" Text="—" FontSize="13.5" FontWeight="SemiBold" Foreground="#F4F7FC"
@@ -116,10 +116,10 @@
               </Button>
             </Border>
 
-            <Border Classes="pill" CornerRadius="18" Padding="3" HorizontalAlignment="Center">
+            <Border x:Name="ModePillBorder" Classes="pill" CornerRadius="18" Padding="3" HorizontalAlignment="Center">
               <StackPanel Orientation="Horizontal" Spacing="2">
-                <Button x:Name="ModeAppsBtn" Classes="modePill active" Content="🌐 Apps &amp; Web" Click="ModeApps_Click" />
-                <Button x:Name="ModeAllBtn" Classes="modePill" Content="💻 All Apps" Click="ModeAll_Click" />
+                <Button x:Name="ModeAppsBtn" Classes="modePill active" Click="ModeApps_Click" />
+                <Button x:Name="ModeAllBtn" Classes="modePill" Click="ModeAll_Click" />
               </StackPanel>
             </Border>
           </StackPanel>
@@ -212,12 +212,14 @@
               <Button Classes="pill" Padding="14,9" Content="↓ Update engine" Click="UpdateEngine_Click" />
               <Button Classes="pill" Padding="14,9" Content="📁 Data folder" Click="OpenDataFolder_Click" />
             </StackPanel>
+            <TextBlock x:Name="EngineInfoText" Text="" FontSize="11" Foreground="#7688A6" Margin="4,6,0,0" />
+            <TextBlock x:Name="VersionText" Text="" FontSize="11" Foreground="#7688A6" HorizontalAlignment="Center" Margin="0,8,0,0" />
           </StackPanel>
         </ScrollViewer>
       </Grid>
 
       <!-- Floating Bottom Navigation Dock with sliding active pill -->
-      <Border Grid.Row="2" HorizontalAlignment="Center" VerticalAlignment="Center"
+      <Border x:Name="DockBorder" Grid.Row="2" HorizontalAlignment="Center" VerticalAlignment="Center"
               Width="356" Height="56" CornerRadius="28" Padding="8,6"
               Background="#B80D1424" BorderThickness="0">
         <Grid ColumnDefinitions="*,*,*,*,*">

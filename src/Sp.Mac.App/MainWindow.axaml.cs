@@ -24,6 +24,7 @@ public partial class MainWindow : Window
     private Color _lastGlowColor = Color.Parse("#2C5B8DEF");
     private string _activePageKey = "dashboard";
     private bool _dark = true;
+    private bool _initializingToggles = true;
 
     public MainWindow() : this(MacAppServices.Main) { }
 
@@ -31,6 +32,9 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         _main = main;
+        ModeAppsBtn.Content = $"🌐 {UiContract.Texts.AppsAndWeb}";
+        ModeAllBtn.Content = $"💻 {UiContract.Texts.WholeDevice}";
+
         _ambientBrush = new RadialGradientBrush
         {
             Center = new RelativePoint(0.5, 0.48, RelativeUnit.Relative),
@@ -44,14 +48,68 @@ public partial class MainWindow : Window
 
         _main.PropertyChanged += (_, _) => Dispatcher.UIThread.Post(RefreshAll);
         _main.Dashboard.PropertyChanged += (_, _) => Dispatcher.UIThread.Post(RefreshDashboard);
-        _main.Servers.Items.CollectionChanged += (_, _) => Dispatcher.UIThread.Post(RenderServers);
-        _main.Routing.Rules.CollectionChanged += (_, _) => Dispatcher.UIThread.Post(RenderRules);
-        _main.Logs.Entries.CollectionChanged += (_, _) => Dispatcher.UIThread.Post(RenderLogs);
+        _main.Settings.PropertyChanged += (_, _) => Dispatcher.UIThread.Post(RefreshSettingsInfo);
+        _main.Servers.Items.CollectionChanged += (_, _) => Dispatcher.UIThread.Post(() =>
+        {
+            if (_activePageKey == "servers") RenderServers();
+        });
+        _main.Routing.Rules.CollectionChanged += (_, _) => Dispatcher.UIThread.Post(() =>
+        {
+            if (_activePageKey == "routing") RenderRules();
+        });
+        _main.Logs.Entries.CollectionChanged += (_, _) => Dispatcher.UIThread.Post(() =>
+        {
+            if (_activePageKey == "logs") RenderLogs();
+        });
 
+        _dark = _main.Settings.ThemeIndex != (int)AppTheme.Light;
         StartupToggle.IsChecked = _main.Settings.LaunchAtStartup;
         ReconnectToggle.IsChecked = _main.Settings.AutoReconnect;
         SystemProxyToggle.IsChecked = _main.Settings.EnableSystemProxy;
+        _initializingToggles = false;
+
+        ApplyThemePalette();
         RefreshAll();
+    }
+
+    private Color FgPrimary => Color.Parse(_dark ? UiContract.Palette.TextPrimary : UiContract.Palette.TextPrimaryLight);
+    private Color FgSecondary => Color.Parse(_dark ? UiContract.Palette.TextSecondary : "#455875");
+    private Color FgMuted => Color.Parse(_dark ? UiContract.Palette.TextMuted : "#64748B");
+    private Color CardBg => Color.Parse(_dark ? "#AD131D31" : "#E8FFFFFF");
+    private Color DockBg => Color.Parse(_dark ? "#B80D1424" : "#E6FFFFFF");
+
+    private void ApplyThemePalette()
+    {
+        if (Application.Current != null)
+            Application.Current.RequestedThemeVariant = _dark ? ThemeVariant.Dark : ThemeVariant.Light;
+        Background = new SolidColorBrush(Color.Parse(_dark ? UiContract.Palette.Background : UiContract.Palette.BackgroundLight));
+        ThemeBtn.Content = _dark ? "☀" : "🌙";
+        var fg = new SolidColorBrush(FgPrimary);
+        HeaderTitle.Foreground = fg;
+        StatusTitle.Foreground = fg;
+        HeroName.Foreground = fg;
+        DockBorder.Background = new SolidColorBrush(DockBg);
+        ModePillBorder.Background = new SolidColorBrush(CardBg);
+        LogsPage.Background = new SolidColorBrush(CardBg);
+        Orb.IsLightTheme = !_dark;
+        ApplyThemeToVisualPanel(SettingsPage, fg);
+    }
+
+    private static void ApplyThemeToVisualPanel(Control root, IBrush fg)
+    {
+        if (root is ScrollViewer sv && sv.Content is Panel panel)
+        {
+            foreach (var child in panel.Children)
+            {
+                if (child is Border b && b.Child is Grid g)
+                {
+                    foreach (var gc in g.Children)
+                    {
+                        if (gc is TextBlock tb) tb.Foreground = fg;
+                    }
+                }
+            }
+        }
     }
 
     private static void ConfigurePageTransitions(params Control[] pages)
@@ -83,9 +141,18 @@ public partial class MainWindow : Window
         }
 
         RefreshDashboard();
-        RenderServers();
-        RenderRules();
-        RenderLogs();
+        RefreshSettingsInfo();
+        if (_activePageKey == "servers") RenderServers();
+        else if (_activePageKey == "routing") RenderRules();
+        else if (_activePageKey == "logs") RenderLogs();
+    }
+
+    private void RefreshSettingsInfo()
+    {
+        EngineInfoText.Text = string.IsNullOrWhiteSpace(_main.Settings.EngineVersion)
+            ? _main.Settings.EngineStatus
+            : $"{_main.Settings.EngineStatus} · {_main.Settings.EngineVersion}";
+        VersionText.Text = _main.Settings.Version;
     }
 
     private void RefreshDashboard()
@@ -127,7 +194,7 @@ public partial class MainWindow : Window
             ServersListPanel.Children.Add(new TextBlock
             {
                 Text = $"{_main.Servers.EmptyTitle}\n{_main.Servers.EmptyHint}",
-                Foreground = new SolidColorBrush(Color.Parse("#7688A6")),
+                Foreground = new SolidColorBrush(FgMuted),
                 Margin = new Thickness(0, 48, 0, 0),
                 HorizontalAlignment = HorizontalAlignment.Center,
                 TextAlignment = TextAlignment.Center,
@@ -139,12 +206,16 @@ public partial class MainWindow : Window
         {
             var row = new Border
             {
-                Background = new SolidColorBrush(Color.Parse(item.IsConnected ? "#10332C" : item.IsActive ? "#1B2E52" : "#AD131D31")),
+                Background = new SolidColorBrush(item.IsConnected
+                    ? Color.Parse(_dark ? "#10332C" : "#D9F7ED")
+                    : item.IsActive
+                        ? Color.Parse(_dark ? "#1B2E52" : "#E2ECFF")
+                        : CardBg),
                 BorderThickness = new Thickness(0),
                 CornerRadius = new CornerRadius(16),
                 Padding = new Thickness(12, 10),
             };
-            var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto") };
+            var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto,Auto") };
             var avatar = new Border
             {
                 Width = 36, Height = 36, CornerRadius = new CornerRadius(18),
@@ -158,28 +229,47 @@ public partial class MainWindow : Window
             var name = new TextBlock
             {
                 Text = item.Name, FontWeight = FontWeight.SemiBold, FontSize = 13.5,
-                Foreground = new SolidColorBrush(Color.Parse("#F4F7FC")),
+                Foreground = new SolidColorBrush(FgPrimary),
                 VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(11, 0),
                 TextTrimming = TextTrimming.CharacterEllipsis
             };
             var ping = new TextBlock
             {
                 Text = item.HasPing ? $"● {item.PingText}" : "",
-                FontSize = 11, Foreground = new SolidColorBrush(Color.Parse("#94A3B8")),
+                FontSize = 11, Foreground = new SolidColorBrush(FgSecondary),
                 VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0)
             };
             var useBtn = new Button
             {
                 Content = "▶", Width = 32, Height = 32, CornerRadius = new CornerRadius(16),
-                Background = new SolidColorBrush(Color.Parse("#212F4E")),
-                Foreground = Brushes.White,
+                Background = new SolidColorBrush(Color.Parse(_dark ? "#212F4E" : "#DCE7F7")),
+                Foreground = new SolidColorBrush(FgPrimary),
                 HorizontalContentAlignment = HorizontalAlignment.Center,
-                VerticalContentAlignment = VerticalAlignment.Center
+                VerticalContentAlignment = VerticalAlignment.Center,
+                Margin = new Thickness(0, 0, 6, 0),
             };
+            var delBtn = new Button
+            {
+                Content = "✕", Width = 30, Height = 30, CornerRadius = new CornerRadius(15),
+                Background = new SolidColorBrush(Color.Parse(_dark ? "#3D1C26" : "#FDE6EC")),
+                Foreground = new SolidColorBrush(Color.Parse("#FB7185")),
+                HorizontalContentAlignment = HorizontalAlignment.Center,
+                VerticalContentAlignment = VerticalAlignment.Center,
+            };
+            ToolTip.SetTip(delBtn, "Delete server");
             var captured = item;
             useBtn.Click += (_, _) => { _main.Servers.Select(captured); ShowPage("dashboard"); };
-            Grid.SetColumn(avatar, 0); Grid.SetColumn(name, 1); Grid.SetColumn(ping, 2); Grid.SetColumn(useBtn, 3);
-            grid.Children.Add(avatar); grid.Children.Add(name); grid.Children.Add(ping); grid.Children.Add(useBtn);
+            delBtn.Click += (_, _) => _main.Servers.DeleteCommand.Execute(captured);
+            Grid.SetColumn(avatar, 0);
+            Grid.SetColumn(name, 1);
+            Grid.SetColumn(ping, 2);
+            Grid.SetColumn(useBtn, 3);
+            Grid.SetColumn(delBtn, 4);
+            grid.Children.Add(avatar);
+            grid.Children.Add(name);
+            grid.Children.Add(ping);
+            grid.Children.Add(useBtn);
+            grid.Children.Add(delBtn);
             row.Child = grid;
             ServersListPanel.Children.Add(row);
         }
@@ -194,7 +284,7 @@ public partial class MainWindow : Window
         {
             var row = new Border
             {
-                Background = new SolidColorBrush(Color.Parse("#AD131D31")),
+                Background = new SolidColorBrush(CardBg),
                 BorderThickness = new Thickness(0),
                 CornerRadius = new CornerRadius(16),
                 Padding = new Thickness(12, 10),
@@ -206,16 +296,16 @@ public partial class MainWindow : Window
             var name = new TextBlock
             {
                 Text = rule.Name, FontWeight = FontWeight.SemiBold, FontSize = 13,
-                Foreground = new SolidColorBrush(Color.Parse("#F4F7FC")), VerticalAlignment = VerticalAlignment.Center
+                Foreground = new SolidColorBrush(FgPrimary), VerticalAlignment = VerticalAlignment.Center
             };
             var icon = new Border
             {
                 Width = 30, Height = 30, CornerRadius = new CornerRadius(15),
                 Background = new SolidColorBrush(Color.Parse(rule.Action switch
                 {
-                    RuleAction.Block => "#3D1C26",
-                    RuleAction.Direct => "#10332C",
-                    _ => "#1B2E52"
+                    RuleAction.Block => _dark ? "#3D1C26" : "#FDE6EC",
+                    RuleAction.Direct => _dark ? "#10332C" : "#D9F7ED",
+                    _ => _dark ? "#1B2E52" : "#E2ECFF"
                 })),
                 Child = new TextBlock
                 {
@@ -238,7 +328,7 @@ public partial class MainWindow : Window
             LogsListPanel.Children.Add(new TextBlock
             {
                 Text = "No logs yet",
-                Foreground = new SolidColorBrush(Color.Parse("#7688A6")),
+                Foreground = new SolidColorBrush(FgMuted),
                 HorizontalAlignment = HorizontalAlignment.Center,
                 Margin = new Thickness(0, 48, 0, 0),
             });
@@ -249,7 +339,7 @@ public partial class MainWindow : Window
             LogsListPanel.Children.Add(new TextBlock
             {
                 Text = $"{entry.Timestamp:HH:mm}  ●  {entry.Message}",
-                FontSize = 11, Foreground = new SolidColorBrush(Color.Parse("#94A3B8")),
+                FontSize = 11, Foreground = new SolidColorBrush(FgSecondary),
                 TextWrapping = TextWrapping.Wrap,
             });
         }
@@ -282,7 +372,7 @@ public partial class MainWindow : Window
         }, DispatcherPriority.Render);
 
         var idx = Math.Max(0, Array.IndexOf(TabKeys, key));
-        var offsetX = idx * 68.0; // (356 - 16) / 5 = 68px slot width
+        var offsetX = idx * 68.0;
         DockActivePill.RenderTransform = TransformOperations.Parse($"translateX({offsetX}px)");
 
         SetActive(NavHome, key == "dashboard");
@@ -317,24 +407,33 @@ public partial class MainWindow : Window
     private void ServerSearch_Changed(object? s, TextChangedEventArgs e) => _main.Servers.SearchText = ServerSearchBox.Text ?? "";
     private void RouteAllVpn_Click(object? s, RoutedEventArgs e) { _main.Routing.FinalActionProxy = true; RenderRules(); }
     private void RouteSelected_Click(object? s, RoutedEventArgs e) { _main.Routing.FinalActionDirect = true; RenderRules(); }
-    private void StartupToggle_Changed(object? s, RoutedEventArgs e) => _main.Settings.LaunchAtStartup = StartupToggle.IsChecked == true;
-    private void ReconnectToggle_Changed(object? s, RoutedEventArgs e) => _main.Settings.AutoReconnect = ReconnectToggle.IsChecked == true;
-    private void SystemProxyToggle_Changed(object? s, RoutedEventArgs e) => _main.Settings.EnableSystemProxy = SystemProxyToggle.IsChecked == true;
+
+    private void StartupToggle_Changed(object? s, RoutedEventArgs e)
+    {
+        if (_initializingToggles) return;
+        _main.Settings.LaunchAtStartup = StartupToggle.IsChecked == true;
+    }
+
+    private void ReconnectToggle_Changed(object? s, RoutedEventArgs e)
+    {
+        if (_initializingToggles) return;
+        _main.Settings.AutoReconnect = ReconnectToggle.IsChecked == true;
+    }
+
+    private void SystemProxyToggle_Changed(object? s, RoutedEventArgs e)
+    {
+        if (_initializingToggles) return;
+        _main.Settings.EnableSystemProxy = SystemProxyToggle.IsChecked == true;
+    }
+
     private void UpdateEngine_Click(object? s, RoutedEventArgs e) => _main.Settings.DownloadEngineCommand.Execute(null);
     private void OpenDataFolder_Click(object? s, RoutedEventArgs e) => _main.Settings.OpenDataFolderCommand.Execute(null);
 
     private void ThemeBtn_Click(object? s, RoutedEventArgs e)
     {
         _dark = !_dark;
-        if (Application.Current != null)
-            Application.Current.RequestedThemeVariant = _dark ? ThemeVariant.Dark : ThemeVariant.Light;
-        Background = new SolidColorBrush(Color.Parse(_dark ? "#080C15" : "#EEF3FB"));
-        ThemeBtn.Content = _dark ? "☀" : "🌙";
-        var fg = new SolidColorBrush(Color.Parse(_dark ? "#F4F7FC" : "#0E192D"));
-        HeaderTitle.Foreground = fg;
-        StatusTitle.Foreground = fg;
-        HeroName.Foreground = fg;
-        Orb.IsLightTheme = !_dark;
         _main.Settings.ThemeIndex = _dark ? (int)AppTheme.Dark : (int)AppTheme.Light;
+        ApplyThemePalette();
+        RefreshAll();
     }
 }

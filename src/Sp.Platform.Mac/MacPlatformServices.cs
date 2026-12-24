@@ -22,10 +22,58 @@ public sealed class MacPrivilegeService : IPrivilegeService
     public bool RelaunchElevated(string arguments)
     {
         if (!OperatingSystem.IsMacOS() || string.IsNullOrWhiteSpace(ExecutablePath)) return false;
-        var escapedCmd = $"{ExecutablePath} {arguments}".Replace("\\", "\\\\").Replace("\"", "\\\"");
+        var userHome = MacAppPaths.CreateDefault().Root;
+        var shellParts = new List<string>
+        {
+            $"SPUI_HOME={PosixQuote(userHome)}",
+            PosixQuote(ExecutablePath),
+        };
+        foreach (var arg in SplitArguments(arguments))
+            shellParts.Add(PosixQuote(arg));
+
+        var shellCmd = string.Join(' ', shellParts) + " >/dev/null 2>&1 &";
+        var escapedForAppleScript = shellCmd.Replace("\\", "\\\\").Replace("\"", "\\\"");
         var (code, _) = MacCommandRunner.Run("/usr/bin/osascript",
-            ["-e", $"do shell script \"{escapedCmd} >/dev/null 2>&1 &\" with administrator privileges"]);
+            ["-e", $"do shell script \"{escapedForAppleScript}\" with administrator privileges"]);
         return code == 0;
+    }
+
+    private static string PosixQuote(string value) =>
+        "'" + value.Replace("'", "'\\''") + "'";
+
+    private static IEnumerable<string> SplitArguments(string arguments)
+    {
+        if (string.IsNullOrWhiteSpace(arguments)) yield break;
+        var current = new System.Text.StringBuilder();
+        var inQuote = false;
+        var quoteChar = '\0';
+        for (var i = 0; i < arguments.Length; i++)
+        {
+            var c = arguments[i];
+            if (inQuote)
+            {
+                if (c == quoteChar) inQuote = false;
+                else current.Append(c);
+            }
+            else if (c is '"' or '\'')
+            {
+                inQuote = true;
+                quoteChar = c;
+            }
+            else if (char.IsWhiteSpace(c))
+            {
+                if (current.Length > 0)
+                {
+                    yield return current.ToString();
+                    current.Clear();
+                }
+            }
+            else
+            {
+                current.Append(c);
+            }
+        }
+        if (current.Length > 0) yield return current.ToString();
     }
 
     [DllImport("libc")]
@@ -44,7 +92,7 @@ public sealed class MacStartupService : IStartupService
         _plistPath = plistPath ?? Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
             "Library", "LaunchAgents", $"{Label}.plist");
-        _executablePath = executablePath ?? Environment.ProcessPath ?? "/Applications/Sp.app/Contents/MacOS/Sp";
+        _executablePath = executablePath ?? Environment.ProcessPath ?? "/Applications/Sp.app/Contents/MacOS/SpMac";
     }
 
     public bool IsSupported => true;
@@ -88,7 +136,7 @@ public sealed class MacStartupService : IStartupService
     }
 }
 
-/// <summary>Reports <c>sar://</c> URL scheme registration (configured via <c>CFBundleURLTypes</c> in Info.plist).</summary>
+/// <summary>Reports <c>sar://</c> / <c>tt://</c> URL scheme registration (configured via <c>CFBundleURLTypes</c> in Info.plist).</summary>
 public sealed class MacProtocolService : IUrlProtocolService
 {
     public bool IsSupported => OperatingSystem.IsMacOS();
@@ -104,17 +152,28 @@ public sealed class MacProcessResolver : IProcessResolver
     {
         if (!OperatingSystem.IsMacOS()) return null;
         var (code, output) = MacCommandRunner.Run("/usr/sbin/lsof",
-            ["-nP", $"-iTCP:{client.Port}", "-sTCP:ESTABLISHED", "-F", "c"]);
+            ["-nP", $"-iTCP:{client.Port}", "-sTCP:ESTABLISHED", "-F", "pc"]);
         if (code != 0) return null;
-        return ParseLsofCommandLine(output);
+        return ParseLsofCommandLine(output, Environment.ProcessId);
     }
 
-    public static string? ParseLsofCommandLine(string output)
+    public static string? ParseLsofCommandLine(string output, int? excludePid = null)
     {
+        int? currentPid = null;
         foreach (var line in output.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries))
         {
-            if (line.Length > 1 && line[0] == 'c')
-                return line[1..].Trim();
+            if (line.Length < 2) continue;
+            if (line[0] == 'p' && int.TryParse(line[1..].Trim(), out var pid))
+            {
+                currentPid = pid;
+                continue;
+            }
+            if (line[0] == 'c')
+            {
+                if (excludePid.HasValue && currentPid == excludePid.Value) continue;
+                var name = line[1..].Trim();
+                if (name.Length > 0) return name;
+            }
         }
         return null;
     }
@@ -137,7 +196,8 @@ public sealed class MacTrafficMeter : ITrafficMeter
         {
             var cols = raw.Split([' ', '\t'], StringSplitOptions.RemoveEmptyEntries);
             if (cols.Length < 10 || !cols[0].Equals(adapterName, StringComparison.OrdinalIgnoreCase)) continue;
-            if (long.TryParse(cols[6], out var ibytes) && long.TryParse(cols[9], out var obytes))
+            var (inIdx, outIdx) = cols.Length == 10 ? (5, 8) : (6, 9);
+            if (long.TryParse(cols[inIdx], out var ibytes) && long.TryParse(cols[outIdx], out var obytes))
                 return new AdapterCounters(ibytes, obytes);
         }
         return default;

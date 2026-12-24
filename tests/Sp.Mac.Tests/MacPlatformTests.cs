@@ -42,7 +42,7 @@ public class MacPlatformTests
     }
 
     [Fact]
-    public void MacSystemProxy_ParsesServices_Enables_And_Restores()
+    public void MacSystemProxy_ParsesServices_Enables_And_Restores_IncludingBypassDomains()
     {
         var exec = new FakeMacExec
         {
@@ -54,6 +54,8 @@ public class MacPlatformTests
                     return (0, "Enabled: Yes\nServer: 10.0.0.2\nPort: 8080\n");
                 if (args[0] == "-getsecurewebproxy" || args[0] == "-getsocksfirewallproxy")
                     return (0, "Enabled: No\nServer: \nPort: 0\n");
+                if (args[0] == "-getproxybypassdomains")
+                    return (0, args[1] == "Wi-Fi" ? "corp.local\n*.internal\n" : "There aren't any bypass domains set on Ethernet.\n");
                 return (0, "");
             }
         };
@@ -74,6 +76,8 @@ public class MacPlatformTests
         Assert.Contains(exec.Commands, c => c.Contains("-setwebproxy Wi-Fi 10.0.0.2 8080"));
         Assert.Contains(exec.Commands, c => c.Contains("-setwebproxystate Wi-Fi on"));
         Assert.Contains(exec.Commands, c => c.Contains("-setsocksfirewallproxystate Wi-Fi off"));
+        Assert.Contains(exec.Commands, c => c.Contains("-setproxybypassdomains Wi-Fi corp.local *.internal"));
+        Assert.Contains(exec.Commands, c => c.Contains("-setproxybypassdomains Ethernet Empty"));
     }
 
     [Fact]
@@ -82,7 +86,7 @@ public class MacPlatformTests
         var tempPlist = Path.Combine(Path.GetTempPath(), $"sp-mac-{Guid.NewGuid():N}.plist");
         try
         {
-            var startup = new MacStartupService(tempPlist, "/Applications/Sp.app/Contents/MacOS/Sp");
+            var startup = new MacStartupService(tempPlist, "/Applications/Sp.app/Contents/MacOS/SpMac");
             Assert.False(startup.IsEnabled());
 
             startup.SetEnabled(true);
@@ -101,17 +105,27 @@ public class MacPlatformTests
     }
 
     [Fact]
-    public void MacHelpers_ParseLsofAndNetstat()
+    public void MacHelpers_ParseLsofExcludingOwnPid_AndBothNetstatFormats()
     {
         Assert.Equal("Google Chrome", MacProcessResolver.ParseLsofCommandLine("p1234\ncGoogle Chrome\nf10\n"));
+        Assert.Equal("Safari", MacProcessResolver.ParseLsofCommandLine("p42\ncSpMac\np99\ncSafari\n", excludePid: 42));
+        Assert.Null(MacProcessResolver.ParseLsofCommandLine("p42\ncSpMac\n", excludePid: 42));
 
-        const string netstat = """
+        const string netstat11 = """
             Name  Mtu   Network       Address            Ipkts Ierrs     Ibytes    Opkts Oerrs     Obytes  Coll
             utun3 1500  <Link#18>     utun3                 12     0       4096       10     0       2048     0
             """;
-        var counters = MacTrafficMeter.ParseNetstatCounters(netstat, "utun3");
-        Assert.Equal(4096, counters.Received);
-        Assert.Equal(2048, counters.Sent);
+        var c11 = MacTrafficMeter.ParseNetstatCounters(netstat11, "utun3");
+        Assert.Equal(4096, c11.Received);
+        Assert.Equal(2048, c11.Sent);
+
+        const string netstat10 = """
+            Name  Mtu   Network       Ipkts Ierrs     Ibytes    Opkts Oerrs     Obytes  Coll
+            utun4 1350  <Link#20>        24     0       8192       15     0       1024     0
+            """;
+        var c10 = MacTrafficMeter.ParseNetstatCounters(netstat10, "utun4");
+        Assert.Equal(8192, c10.Received);
+        Assert.Equal(1024, c10.Sent);
     }
 
     [Fact]

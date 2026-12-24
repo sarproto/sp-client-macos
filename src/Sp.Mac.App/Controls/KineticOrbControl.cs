@@ -183,6 +183,12 @@ public sealed class KineticOrbControl : Control
     private void OnFrame()
     {
         if (!_running) return;
+        if (!IsEffectivelyVisible)
+        {
+            _lastTime = _clock.Elapsed.TotalSeconds;
+            ScheduleFrame();
+            return;
+        }
         var now = _clock.Elapsed.TotalSeconds;
         var rawDt = now - _lastTime;
         _lastTime = now;
@@ -253,7 +259,9 @@ public sealed class KineticOrbControl : Control
         var c2 = Color.FromRgb((byte)Math.Round(_r2), (byte)Math.Round(_g2), (byte)Math.Round(_b2));
         var haloAlpha = (byte)((IsLightTheme ? 56 : 86) + _bloom * 50);
 
-        if (!_lastColorsInit || c1 != _lastC1 || c2 != _lastC2)
+        var c1Changed = !_lastColorsInit || c1 != _lastC1;
+        var c2Changed = !_lastColorsInit || c2 != _lastC2;
+        if (c1Changed || c2Changed)
         {
             _lastC1 = c1;
             _lastC2 = c2;
@@ -261,7 +269,7 @@ public sealed class KineticOrbControl : Control
             _sphereStop2.Color = c2;
             _haloStop1.Color = A(c1, 0);
         }
-        if (!_lastColorsInit || c1 != _lastC1 || haloAlpha != _lastHaloAlpha)
+        if (c1Changed || haloAlpha != _lastHaloAlpha)
         {
             _lastHaloAlpha = haloAlpha;
             _haloStop0.Color = A(c1, haloAlpha);

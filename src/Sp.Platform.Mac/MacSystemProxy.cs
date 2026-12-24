@@ -11,7 +11,13 @@ public interface IMacCommandExecutor
 
 internal static class MacCommandRunner
 {
-    public static (int ExitCode, string StdOut) Run(string fileName, IReadOnlyList<string> args)
+    public static (int ExitCode, string StdOut) Run(string fileName, IReadOnlyList<string> args) =>
+        RunCore(fileName, args, stdin: null);
+
+    public static (int ExitCode, string StdOut) RunWithInput(string fileName, IReadOnlyList<string> args, string stdin) =>
+        RunCore(fileName, args, stdin);
+
+    private static (int ExitCode, string StdOut) RunCore(string fileName, IReadOnlyList<string> args, string? stdin)
     {
         try
         {
@@ -19,14 +25,32 @@ internal static class MacCommandRunner
             {
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
+                RedirectStandardInput = stdin != null,
                 UseShellExecute = false,
                 CreateNoWindow = true,
             };
             foreach (var arg in args) psi.ArgumentList.Add(arg);
             using var proc = System.Diagnostics.Process.Start(psi);
             if (proc == null) return (-1, "");
-            var output = proc.StandardOutput.ReadToEnd();
-            proc.WaitForExit(5000);
+
+            var stdoutTask = proc.StandardOutput.ReadToEndAsync();
+            var stderrTask = proc.StandardError.ReadToEndAsync();
+
+            if (stdin != null)
+            {
+                proc.StandardInput.Write(stdin);
+                proc.StandardInput.Flush();
+                proc.StandardInput.Close();
+            }
+
+            if (!proc.WaitForExit(5000))
+            {
+                try { proc.Kill(entireProcessTree: true); } catch { /* ignore */ }
+                return (-1, "");
+            }
+
+            Task.WaitAll([stdoutTask, stderrTask], TimeSpan.FromSeconds(2));
+            var output = stdoutTask.IsCompletedSuccessfully ? stdoutTask.Result : "";
             return (proc.ExitCode, output);
         }
         catch
@@ -44,7 +68,8 @@ internal sealed class DefaultMacCommandExecutor : IMacCommandExecutor
 
 public sealed record MacProxyServiceState(string Service, bool WebEnabled, string WebHost, int WebPort,
     bool SecureWebEnabled, string SecureWebHost, int SecureWebPort,
-    bool SocksEnabled, string SocksHost, int SocksPort);
+    bool SocksEnabled, string SocksHost, int SocksPort,
+    IReadOnlyList<string>? BypassDomains = null);
 
 /// <summary>Manages macOS HTTP/HTTPS/SOCKS system proxy via <c>networksetup</c>.</summary>
 public sealed class MacSystemProxy : ISystemProxy
@@ -133,6 +158,16 @@ public sealed class MacSystemProxy : ISystemProxy
                 if (!string.IsNullOrWhiteSpace(s.SocksHost) && s.SocksPort > 0)
                     _exec.Run("/usr/sbin/networksetup", ["-setsocksfirewallproxy", s.Service, s.SocksHost, s.SocksPort.ToString()]);
                 _exec.Run("/usr/sbin/networksetup", ["-setsocksfirewallproxystate", s.Service, s.SocksEnabled ? "on" : "off"]);
+
+                if (s.BypassDomains != null)
+                {
+                    var bypassArgs = new List<string> { "-setproxybypassdomains", s.Service };
+                    if (s.BypassDomains.Count == 0)
+                        bypassArgs.Add("Empty");
+                    else
+                        bypassArgs.AddRange(s.BypassDomains);
+                    _exec.Run("/usr/sbin/networksetup", bypassArgs);
+                }
             }
         }
         catch
@@ -169,11 +204,19 @@ public sealed class MacSystemProxy : ISystemProxy
         var (_, web) = _exec.Run("/usr/sbin/networksetup", ["-getwebproxy", service]);
         var (_, sweb) = _exec.Run("/usr/sbin/networksetup", ["-getsecurewebproxy", service]);
         var (_, socks) = _exec.Run("/usr/sbin/networksetup", ["-getsocksfirewallproxy", service]);
+        var (bypassCode, bypassOut) = _exec.Run("/usr/sbin/networksetup", ["-getproxybypassdomains", service]);
         var (wEn, wHost, wPort) = ParseProxyOutput(web);
         var (swEn, swHost, swPort) = ParseProxyOutput(sweb);
         var (sEn, sHost, sPort) = ParseProxyOutput(socks);
-        return new MacProxyServiceState(service, wEn, wHost, wPort, swEn, swHost, swPort, sEn, sHost, sPort);
+        var bypassDomains = bypassCode == 0 ? ParseBypassDomainsOutput(bypassOut) : null;
+        return new MacProxyServiceState(service, wEn, wHost, wPort, swEn, swHost, swPort, sEn, sHost, sPort, bypassDomains);
     }
+
+    public static IReadOnlyList<string> ParseBypassDomainsOutput(string output) =>
+        output.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries)
+            .Select(l => l.Trim())
+            .Where(l => l.Length > 0 && !l.StartsWith("There aren't any bypass domains", StringComparison.OrdinalIgnoreCase))
+            .ToList();
 
     public static (bool Enabled, string Host, int Port) ParseProxyOutput(string output)
     {
