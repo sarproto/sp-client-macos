@@ -132,7 +132,7 @@ public class MacPlatformTests
     public void MacEnginePlatform_UsesExpectedMacBinaryName()
     {
         var platform = new MacEnginePlatform();
-        Assert.Equal("trusttunnel_client", platform.ExecutableName);
+        Assert.Equal("saturn-client", platform.ExecutableName);
         Assert.Equal("macos-universal", platform.DownloadAssetMarker);
         Assert.Empty(platform.RuntimeFiles);
     }

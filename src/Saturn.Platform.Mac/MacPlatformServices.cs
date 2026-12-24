@@ -136,7 +136,7 @@ public sealed class MacStartupService : IStartupService
     }
 }
 
-/// <summary>Reports <c>saturn://</c> / <c>tt://</c> URL scheme registration (configured via <c>CFBundleURLTypes</c> in Info.plist).</summary>
+/// <summary>Reports <c>saturn://</c> / <c>saturn://</c> URL scheme registration (configured via <c>CFBundleURLTypes</c> in Info.plist).</summary>
 public sealed class MacProtocolService : IUrlProtocolService
 {
     public bool IsSupported => OperatingSystem.IsMacOS();

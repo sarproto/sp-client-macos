@@ -17,11 +17,11 @@ static int FreePort()
 
 if (args.Length < 3)
 {
-    Console.Error.WriteLine("usage: Saturn.Mac.E2E <tt-link-file-or-value> <engine-dir> <target-url>");
+    Console.Error.WriteLine("usage: Saturn.Mac.E2E <saturn-link-file-or-value> <engine-dir> <target-url>");
     return 2;
 }
 
-var link = args[0].StartsWith("saturn://") || args[0].StartsWith("tt://") || args[0].StartsWith("saturn://")
+var link = args[0].StartsWith("saturn://", StringComparison.OrdinalIgnoreCase)
     ? args[0].Trim()
     : File.ReadAllText(args[0]).Trim();
 var imported = ProfileImporter.Import(link);

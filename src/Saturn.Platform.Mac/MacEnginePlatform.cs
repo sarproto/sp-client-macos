@@ -4,10 +4,10 @@ using Saturn.Engine;
 
 namespace Saturn.Platform.Mac;
 
-/// <summary>macOS specifics for the official Saturn client executable (arm64 / x86_64).</summary>
+/// <summary>macOS specifics for the native SATURN v1.0 <c>saturn-client</c> executable.</summary>
 public sealed class MacEnginePlatform : IEnginePlatform
 {
-    public string ExecutableName => "trusttunnel_client";
+    public string ExecutableName => "saturn-client";
 
     public string DownloadAssetMarker => "macos-universal";
 

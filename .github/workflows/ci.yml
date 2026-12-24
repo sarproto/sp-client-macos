@@ -56,10 +56,10 @@ jobs:
           mkdir -p artifacts
           ./scripts/package-app.sh osx-arm64 artifacts/arm64/Saturn.app artifacts/saturn-client-macos-osx-arm64.zip
           ./scripts/package-app.sh osx-x64 artifacts/x64/Saturn.app artifacts/saturn-client-macos-osx-x64.zip
-          test -x artifacts/arm64/Saturn.app/Contents/MacOS/engine/trusttunnel_client
-          test -x artifacts/x64/Saturn.app/Contents/MacOS/engine/trusttunnel_client
+          test -x artifacts/arm64/Saturn.app/Contents/MacOS/engine/saturn-client
+          test -x artifacts/x64/Saturn.app/Contents/MacOS/engine/saturn-client
           test -f artifacts/arm64/Saturn.app/Contents/Resources/AppIcon.icns
-          artifacts/arm64/Saturn.app/Contents/MacOS/engine/trusttunnel_client --version
+          artifacts/arm64/Saturn.app/Contents/MacOS/engine/saturn-client --version
           (cd artifacts && shasum -a 256 saturn-client-macos-osx-arm64.zip saturn-client-macos-osx-x64.zip > SHA256SUMS.txt)
 
       - name: End-to-end VPN traffic through real endpoint

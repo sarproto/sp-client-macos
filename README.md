@@ -23,7 +23,7 @@
 
 # Saturn for macOS
 
-A modern, minimal open-source VPN client for macOS (Apple Silicon & Intel) built with **Avalonia 11** and **.NET 10** around the shared portable [saturn-client-shared](https://github.com/saturn-vpn/saturn-client-shared) layer (`shared/` submodule) and the upstream [TrustTunnel Client](https://github.com/TrustTunnel/TrustTunnelClient) engine (Apache-2.0, v1.3.0).
+A modern, minimal open-source VPN client for macOS (Apple Silicon & Intel) built with **Avalonia 11** and **.NET 10** around the shared portable [saturn-client-shared](https://github.com/saturn-vpn/saturn-client-shared) layer (`shared/` submodule) and the upstream [Saturn Client](https://github.com/saturn-vpn/saturn) engine (Apache-2.0, v1.3.0).
 
 ## What's included
 
@@ -33,11 +33,11 @@ A modern, minimal open-source VPN client for macOS (Apple Silicon & Intel) built
   - `MacSystemProxy` — `networksetup` capture, enable, disable, and restore (including `proxybypassdomains`) across active network services;
   - `MacStartupService` — `~/Library/LaunchAgents/org.saturn.ui.plist` launch-at-login toggle;
   - `MacPrivilegeService` — `geteuid()` check and POSIX-quoted `osascript` administrator relaunch preserving `SATURN_HOME`;
-  - `MacProtocolService` — `saturn://` and `tt://` URL scheme registration via `CFBundleURLTypes` in `macos/Info.plist`;
+  - `MacProtocolService` — `saturn://` URL scheme registration via `CFBundleURLTypes` in `macos/Info.plist`;
   - `MacProcessResolver` — `lsof`-based local port → process name lookup (excluding own PID);
   - `MacTrafficMeter` — `netstat -ibn` counter parser supporting both 10-column `utun` and 11-column formats;
-  - `MacEnginePlatform` — upstream `trusttunnel_client` (`macos-universal`) discovery and `SIGINT` graceful stop.
-- **`src/Saturn.Mac.App`** (`net10.0`, Avalonia 11) — 5-tab UI (`Home`, `Servers`, `Routing`, `Logs`, `Settings`), VSync kinetic orb, `saturn://`/`tt://` deep-link activation, CLI arg handling, dark/light theme support, native Avalonia dialogs & file pickers, and server deletion.
+  - `MacEnginePlatform` — upstream `saturn-client` (`macos-universal`) discovery and `SIGINT` graceful stop.
+- **`src/Saturn.Mac.App`** (`net10.0`, Avalonia 11) — 5-tab UI (`Home`, `Servers`, `Routing`, `Logs`, `Settings`), VSync kinetic orb, `saturn://` deep-link activation, CLI arg handling, dark/light theme support, native Avalonia dialogs & file pickers, and server deletion.
 - **`tests/Saturn.Mac.Tests`** — unit tests for macOS platform adapters.
 - **`macos/` & `scripts/`** — `Info.plist` (`AppIcon.icns`), entitlements, `package-app.sh`, SHA-256 pinned `fetch-engine.sh`, and real-endpoint `e2e-test.sh`.
 
@@ -72,4 +72,4 @@ Full documentation is available at [https://saturn-vpn.github.io/clients/macos](
 
 ## Attribution & License
 
-Application code is licensed under the **MIT License** ([LICENSE](LICENSE)). The bundled **TrustTunnel Client** engine (v1.3.0, AdGuard Software Limited / TrustTunnel) is licensed under **Apache-2.0**.
+Application code is licensed under the **MIT License** ([LICENSE](LICENSE)). The bundled **Saturn Client** engine (v1.3.0, Saturn VPN Contributors / Saturn) is licensed under **Apache-2.0**.
