@@ -2,9 +2,9 @@ using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
-using Sp.Core.Models;
+using St.Core.Models;
 
-namespace Sp.Mac.App.Controls;
+namespace St.Mac.App.Controls;
 
 /// <summary>
 /// VSync-synced Avalonia kinetic orb using TopLevel.RequestAnimationFrame,

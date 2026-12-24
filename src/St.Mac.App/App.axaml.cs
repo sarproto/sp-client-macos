@@ -2,12 +2,12 @@ using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
-using Sp.Core.Models;
-using Sp.Core.Toml;
-using Sp.Core.Utils;
-using Sp.Mac.App.Services;
+using St.Core.Models;
+using St.Core.Toml;
+using St.Core.Utils;
+using St.Mac.App.Services;
 
-namespace Sp.Mac.App;
+namespace St.Mac.App;
 
 public sealed class App : Application
 {

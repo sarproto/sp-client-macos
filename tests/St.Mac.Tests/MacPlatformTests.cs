@@ -1,9 +1,9 @@
 using System.Net;
-using Sp.Core.Models;
-using Sp.Platform.Mac;
+using St.Core.Models;
+using St.Platform.Mac;
 using Xunit;
 
-namespace Sp.Mac.Tests;
+namespace St.Mac.Tests;
 
 public class MacPlatformTests
 {
@@ -83,16 +83,16 @@ public class MacPlatformTests
     [Fact]
     public void MacStartupService_CreatesAndRemovesLaunchAgentPlist()
     {
-        var tempPlist = Path.Combine(Path.GetTempPath(), $"sp-mac-{Guid.NewGuid():N}.plist");
+        var tempPlist = Path.Combine(Path.GetTempPath(), $"st-mac-{Guid.NewGuid():N}.plist");
         try
         {
-            var startup = new MacStartupService(tempPlist, "/Applications/Sp.app/Contents/MacOS/SpMac");
+            var startup = new MacStartupService(tempPlist, "/Applications/St.app/Contents/MacOS/StMac");
             Assert.False(startup.IsEnabled());
 
             startup.SetEnabled(true);
             Assert.True(startup.IsEnabled());
             var xml = File.ReadAllText(tempPlist);
-            Assert.Contains("org.sp.ui", xml);
+            Assert.Contains("org.st.ui", xml);
             Assert.Contains("--autostart", xml);
 
             startup.SetEnabled(false);

@@ -1,9 +1,9 @@
 using System.Net;
 using System.Runtime.InteropServices;
 using System.Security;
-using Sp.Core.Platform;
+using St.Core.Platform;
 
-namespace Sp.Platform.Mac;
+namespace St.Platform.Mac;
 
 public sealed class MacPrivilegeService : IPrivilegeService
 {
@@ -25,7 +25,7 @@ public sealed class MacPrivilegeService : IPrivilegeService
         var userHome = MacAppPaths.CreateDefault().Root;
         var shellParts = new List<string>
         {
-            $"SPUI_HOME={PosixQuote(userHome)}",
+            $"STUI_HOME={PosixQuote(userHome)}",
             PosixQuote(ExecutablePath),
         };
         foreach (var arg in SplitArguments(arguments))
@@ -83,7 +83,7 @@ public sealed class MacPrivilegeService : IPrivilegeService
 /// <summary>Manages a user LaunchAgent plist for launch-at-login on macOS.</summary>
 public sealed class MacStartupService : IStartupService
 {
-    public const string Label = "org.sp.ui";
+    public const string Label = "org.st.ui";
     private readonly string _plistPath;
     private readonly string _executablePath;
 
@@ -92,7 +92,7 @@ public sealed class MacStartupService : IStartupService
         _plistPath = plistPath ?? Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
             "Library", "LaunchAgents", $"{Label}.plist");
-        _executablePath = executablePath ?? Environment.ProcessPath ?? "/Applications/Sp.app/Contents/MacOS/SpMac";
+        _executablePath = executablePath ?? Environment.ProcessPath ?? "/Applications/St.app/Contents/MacOS/StMac";
     }
 
     public bool IsSupported => true;

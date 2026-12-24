@@ -2,8 +2,8 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-VERSION="${SP_ENGINE_VERSION:-1.3.0}"
-DEST="${1:-$ROOT/third_party/sp}"
+VERSION="${ST_ENGINE_VERSION:-1.3.0}"
+DEST="${1:-$ROOT/third_party/st}"
 ASSET="trusttunnel_client-v${VERSION}-macos-universal.tar.gz"
 URL="https://github.com/TrustTunnel/TrustTunnelClient/releases/download/v${VERSION}/${ASSET}"
 # SHA-256 of the official TrustTunnel Client v1.3.0 macOS universal archive.
@@ -12,7 +12,7 @@ EXPECTED="2896dd6e0ddeed6b379c5a7be72b26ba1bbc7ad830182ebc2d1f880965925186"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-echo "Downloading Sp Client v${VERSION} for macOS..."
+echo "Downloading St Client v${VERSION} for macOS..."
 curl --fail --silent --show-error --location --retry 2 "$URL" -o "$TMP/$ASSET"
 if command -v sha256sum >/dev/null 2>&1; then
     ACTUAL="$(sha256sum "$TMP/$ASSET" | awk '{print $1}')"
@@ -32,4 +32,4 @@ LICENSE="$(find "$TMP" -type f -name LICENSE | head -n 1 || true)"
 if [ -n "$LICENSE" ]; then
     install -m 0644 "$LICENSE" "$DEST/LICENSE"
 fi
-echo "Installed official Sp Client v${VERSION} into $DEST"
+echo "Installed official St Client v${VERSION} into $DEST"

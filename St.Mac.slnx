@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/shared/">
+    <Project Path="shared/src/St.Core/St.Core.csproj" />
+    <Project Path="shared/src/St.Engine/St.Engine.csproj" />
+    <Project Path="shared/src/St.Routing/St.Routing.csproj" />
+    <Project Path="shared/src/St.Desktop/St.Desktop.csproj" />
+    <Project Path="shared/src/St.AppLogic/St.AppLogic.csproj" />
+    <Project Path="shared/src/St.Presentation/St.Presentation.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/St.Platform.Mac/St.Platform.Mac.csproj" />
+    <Project Path="src/St.Mac.App/St.Mac.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/St.Mac.Tests/St.Mac.Tests.csproj" />
+  </Folder>
+</Solution>

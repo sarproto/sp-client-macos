@@ -8,12 +8,12 @@ using Avalonia.Media;
 using Avalonia.Media.Transformation;
 using Avalonia.Styling;
 using Avalonia.Threading;
-using Sp.Core.Models;
-using Sp.Mac.App.Services;
-using Sp.Presentation;
-using Sp.Presentation.ViewModels;
+using St.Core.Models;
+using St.Mac.App.Services;
+using St.Presentation;
+using St.Presentation.ViewModels;
 
-namespace Sp.Mac.App;
+namespace St.Mac.App;
 
 public partial class MainWindow : Window
 {
@@ -125,7 +125,7 @@ public partial class MainWindow : Window
 
     private void RefreshAll()
     {
-        HeaderTitle.Text = _main.CurrentNav.Key == "dashboard" ? "Sp" : _main.CurrentTitle;
+        HeaderTitle.Text = _main.CurrentNav.Key == "dashboard" ? "St" : _main.CurrentTitle;
 
         var glowColor = _main.SidebarState switch
         {
@@ -309,7 +309,7 @@ public partial class MainWindow : Window
                 })),
                 Child = new TextBlock
                 {
-                    Text = rule.Action switch { RuleAction.Block => "⊘", RuleAction.Direct => "🌐", _ => "🛡" },
+                    Text = rule.Action switch { RuleAction.Block => "⊘", RuleAction.Direct => "🌐", _ => "🌙" },
                     FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center
                 }
             };

@@ -1,15 +1,15 @@
-using Sp.Core.Platform;
+using St.Core.Platform;
 
-namespace Sp.Platform.Mac;
+namespace St.Platform.Mac;
 
-/// <summary>Standard macOS application storage paths (~/Library/Application Support/SpUI).</summary>
+/// <summary>Standard macOS application storage paths (~/Library/Application Support/StUI).</summary>
 public static class MacAppPaths
 {
-    public const string DefaultFolderName = "SpUI";
+    public const string DefaultFolderName = "StUI";
 
     public static AppPaths CreateDefault(string? bundledEngineDirectory = null)
     {
-        var overrideRoot = Environment.GetEnvironmentVariable("SPUI_HOME");
+        var overrideRoot = Environment.GetEnvironmentVariable("STUI_HOME");
         var root = !string.IsNullOrWhiteSpace(overrideRoot)
             ? overrideRoot
             : Path.Combine(

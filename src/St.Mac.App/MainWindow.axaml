@@ -1,8 +1,8 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:controls="clr-namespace:Sp.Mac.App.Controls"
-        x:Class="Sp.Mac.App.MainWindow"
-        Title="Sp"
+        xmlns:controls="clr-namespace:St.Mac.App.Controls"
+        x:Class="St.Mac.App.MainWindow"
+        Title="St"
         Width="430" Height="780" MinWidth="380" MinHeight="640"
         WindowStartupLocation="CenterScreen"
         Background="#080C15">
@@ -83,7 +83,7 @@
             </Border.Background>
             <TextBlock Text="🌙" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
           </Border>
-          <TextBlock x:Name="HeaderTitle" Text="Sp" FontSize="15.5" FontWeight="SemiBold"
+          <TextBlock x:Name="HeaderTitle" Text="St" FontSize="15.5" FontWeight="SemiBold"
                      Foreground="#F4F7FC" VerticalAlignment="Center" />
         </StackPanel>
         <Button x:Name="ThemeBtn" Grid.Column="1" Classes="iconCircle" Width="36" Height="36"
@@ -171,7 +171,7 @@
         <Grid x:Name="RoutingPage" RowDefinitions="Auto,*" IsVisible="False" Margin="0,6,0,0">
           <Border Grid.Row="0" Classes="pill" CornerRadius="19" Padding="3" HorizontalAlignment="Left" Margin="0,0,0,12">
             <StackPanel Orientation="Horizontal" Spacing="2">
-              <Button x:Name="RouteVpnBtn" Classes="modePill active" Content="🛡 All VPN" Click="RouteAllVpn_Click" />
+              <Button x:Name="RouteVpnBtn" Classes="modePill active" Content="🌙 All VPN" Click="RouteAllVpn_Click" />
               <Button x:Name="RouteDirectBtn" Classes="modePill" Content="🌐 Selected" Click="RouteSelected_Click" />
             </StackPanel>
           </Border>

@@ -1,10 +1,10 @@
 using System.Net;
 using System.Net.Sockets;
-using Sp.Core.Models;
-using Sp.Core.Platform;
-using Sp.Core.Toml;
-using Sp.Desktop;
-using Sp.Platform.Mac;
+using St.Core.Models;
+using St.Core.Platform;
+using St.Core.Toml;
+using St.Desktop;
+using St.Platform.Mac;
 
 static int FreePort()
 {
@@ -17,7 +17,7 @@ static int FreePort()
 
 if (args.Length < 3)
 {
-    Console.Error.WriteLine("usage: Sp.Mac.E2E <tt-link-file-or-value> <engine-dir> <target-url>");
+    Console.Error.WriteLine("usage: St.Mac.E2E <tt-link-file-or-value> <engine-dir> <target-url>");
     return 2;
 }
 
@@ -26,7 +26,7 @@ var link = args[0].StartsWith("tt://") || args[0].StartsWith("sar://")
     : File.ReadAllText(args[0]).Trim();
 var imported = ProfileImporter.Import(link);
 var profile = imported.Profile;
-var root = Path.Combine(Path.GetTempPath(), "sp-mac-e2e-" + Guid.NewGuid().ToString("N"));
+var root = Path.Combine(Path.GetTempPath(), "st-mac-e2e-" + Guid.NewGuid().ToString("N"));
 var paths = new AppPaths(root, args[1]);
 paths.EnsureRoot();
 var platform = new MacEnginePlatform();
@@ -67,7 +67,7 @@ try
     }) { Timeout = TimeSpan.FromSeconds(15) };
     var body = await http.GetStringAsync(args[2]);
     Console.WriteLine("HTTP BODY: " + body);
-    if (body != "sp-e2e-target-ok")
+    if (body != "st-e2e-target-ok")
         throw new InvalidOperationException("Unexpected tunneled response: " + body);
     await Task.Delay(500);
     var traffic = session.Traffic;

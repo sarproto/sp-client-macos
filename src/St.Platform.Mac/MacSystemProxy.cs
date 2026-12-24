@@ -1,7 +1,7 @@
 using System.Text.Json;
-using Sp.Core.Platform;
+using St.Core.Platform;
 
-namespace Sp.Platform.Mac;
+namespace St.Platform.Mac;
 
 /// <summary>Shell command execution seam for macOS adapters (testable without spawning processes).</summary>
 public interface IMacCommandExecutor

@@ -6,18 +6,18 @@ using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Avalonia.Styling;
 using Avalonia.Threading;
-using Sp.AppLogic;
-using Sp.Core.Models;
-using Sp.Core.Platform;
-using Sp.Core.State;
-using Sp.Core.Toml;
-using Sp.Core.Utils;
-using Sp.Desktop;
-using Sp.Platform.Mac;
-using Sp.Presentation.Services;
-using Sp.Presentation.ViewModels;
+using St.AppLogic;
+using St.Core.Models;
+using St.Core.Platform;
+using St.Core.State;
+using St.Core.Toml;
+using St.Core.Utils;
+using St.Desktop;
+using St.Platform.Mac;
+using St.Presentation.Services;
+using St.Presentation.ViewModels;
 
-namespace Sp.Mac.App.Services;
+namespace St.Mac.App.Services;
 
 public static class MacAppServices
 {
@@ -149,7 +149,7 @@ public sealed class MacAppLifecycle : IAppLifecycle
         get
         {
             var v = System.Reflection.Assembly.GetEntryAssembly()?.GetName().Version;
-            return v != null ? $"{v.Major}.{v.Minor}.{Math.Max(0, v.Build)}" : "1.2.0";
+            return v != null ? $"{v.Major}.{v.Minor}.{Math.Max(0, v.Build)}" : "2.0.0";
         }
     }
 
